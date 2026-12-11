@@ -8,7 +8,12 @@ Tudo abaixo é feito no pvmedserver, por SSH, como `administrador`.
 
 ## 0. Supabase (uma vez)
 
-No SQL Editor do projeto, rode `supabase/002_aviso_abertura.sql` (ativa o aviso de abertura).
+No SQL Editor do projeto, rode `supabase/002_aviso_abertura.sql` (ativa o aviso de abertura) e
+`supabase/003_painel.sql` (painel de envios). Depois defina a senha do painel, numa consulta separada:
+
+```sql
+select public.painel_definir_senha('uma-senha-longa-so-sua');
+```
 
 ## 1. Chave de acesso ao repositório (só leitura)
 
@@ -95,6 +100,9 @@ Adicione a linha:
 O `git pull` faz o servidor usar sempre a versão mais nova dos scripts.
 
 ## Dia a dia
+
+- **Painel:** `https://saffier.cc/p/painel.php` mostra quem recebeu, quando e quem abriu a prévia.
+  Logado no painel, as prévias que você abre não contam como abertura do cliente.
 
 - **Alguém pediu para sair:** coloque o e-mail (ou `@dominio`) no `nao_enviar.txt` do servidor.
   Na rodada seguinte ele entra na tabela de bloqueados e nunca mais recebe.

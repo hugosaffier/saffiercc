@@ -7,6 +7,7 @@ Rotina diária da prospecção (roda no pvmedserver, pelo cron).
   2. Publica as prévias no Supabase (gerar_sites.py --publicar).
   3. Envia o lote do dia pela Hostinger (enviar.py --enviar).
   4. Grava quem recebeu em prospeccao.contatados, para nunca repetir.
+  5. Publica a lista de envios no Supabase (tabela envios), para o painel saffier.cc/p/painel.php.
 
 Uso:
   python rodar_dia.py              # rotina completa (envia de verdade)
@@ -19,10 +20,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import logging
 import os
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 
@@ -149,6 +153,51 @@ def gravar_contatados(pg):
     return n
 
 
+def publicar_envios(supabase_url: str):
+    """Manda saida/enviados.csv para a tabela envios do Supabase (alimenta o painel).
+
+    Reenvia o registro inteiro a cada rodada (upsert por CNPJ), então também cobre
+    envios antigos e rodadas em que esta etapa falhou. Erro aqui não interrompe a rotina.
+    """
+    reg = SAIDA / "enviados.csv"
+    if not reg.exists():
+        return
+    por_cnpj = {}
+    with open(reg, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            atual = por_cnpj.get(r["cnpj"])
+            # Se o mesmo CNPJ aparece mais de uma vez, vale o envio bem-sucedido.
+            if atual and atual["status"] == "enviado" and r["status"] != "enviado":
+                continue
+            por_cnpj[r["cnpj"]] = {
+                "cnpj": r["cnpj"],
+                "email": r["email"],
+                "slug": r.get("url", "").rstrip("/").rsplit("/", 1)[-1] or None,
+                "status": r["status"],
+                "enviado_em": datetime.fromisoformat(r["data"]).astimezone().isoformat(),
+                "atualizado_em": datetime.now().astimezone().isoformat(),
+            }
+    linhas = list(por_cnpj.values())
+    if not linhas:
+        return
+    chave = os.environ["SAFFIER_SUPABASE_SECRET"].strip()
+    cab = {"apikey": chave, "Content-Type": "application/json",
+           "Prefer": "resolution=merge-duplicates,return=minimal"}
+    if chave.startswith("eyJ"):
+        cab["Authorization"] = f"Bearer {chave}"
+    url = supabase_url.rstrip("/") + "/rest/v1/envios?on_conflict=cnpj"
+    try:
+        for i in range(0, len(linhas), 500):
+            req = urllib.request.Request(url, data=json.dumps(linhas[i:i + 500]).encode(),
+                                         method="POST", headers=cab)
+            urllib.request.urlopen(req, timeout=60).read()
+        log.info("Painel: %d envios publicados no Supabase", len(linhas))
+    except urllib.error.HTTPError as e:
+        log.error("Painel: erro do Supabase (%s): %s", e.code, e.read().decode()[:300])
+    except Exception as e:  # rede fora do ar etc.: tenta de novo na próxima rodada
+        log.error("Painel: falha ao publicar envios: %s", e)
+
+
 def rodar(cmd: list[str]) -> int:
     log.info("$ %s", " ".join(cmd))
     p = subprocess.run(cmd, cwd=PASTA, capture_output=True, text=True)
@@ -199,6 +248,8 @@ def main():
 
         n = gravar_contatados(pg)
         log.info("Contatados registrados no banco: %d no total do registro local", n)
+
+    publicar_envios(config.SUPABASE_URL)
 
 
 if __name__ == "__main__":

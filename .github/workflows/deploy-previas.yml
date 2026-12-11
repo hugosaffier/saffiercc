@@ -46,6 +46,7 @@ jobs:
           '
           php -l p/config.php
           php -l p/index.php
+          php -l p/painel.php
 
       - name: Enviar a pasta p/ por SSH (rsync)
         env:
