@@ -10,15 +10,16 @@ p/                     -> publicado em public_html/p/ (só esta pasta vai para o
   img/<slug>/          -> fotos das páginas feitas à mão
 prospeccao/            -> scripts locais: seleção de leads, geração e envio de e-mails
 supabase/              -> SQL das tabelas (rodar no SQL Editor)
-.github/workflows/     -> deploy automático por FTP a cada push em p/
+.github/workflows/     -> deploy automático por SSH (rsync) a cada push em p/
 ```
 
 ## Uma vez só
 
 1. **Supabase:** cole `supabase/001_previas.sql` no SQL Editor do projeto e rode.
 2. **Segredos do GitHub** (Settings > Secrets and variables > Actions):
-   `SUPABASE_URL`, `SUPABASE_KEY` (a `sb_publishable_...`), `FTP_SERVER`, `FTP_USERNAME`,
-   `FTP_PASSWORD`, `FTP_DIR` (ex.: `/public_html/p/`, com barra no final).
+   `SUPABASE_URL`, `SUPABASE_KEY` (a `sb_publishable_...`), `SSH_HOST`, `SSH_PORT` (65002),
+   `SSH_USER`, `SSH_PASSWORD` e `SSH_DIR` (ex.: `domains/saffier.cc/public_html/p/`, terminando em `/p/`).
+   Os dados de SSH ficam em hPanel > Avançado > Acesso SSH.
 3. Push em `main` mexendo em `p/` publica sozinho. Também dá para rodar à mão em Actions > "Publicar prévias" > Run workflow.
 
 ## Dia a dia

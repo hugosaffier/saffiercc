@@ -18,13 +18,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Conferir segredos
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+          SSH_DIR: ${{ secrets.SSH_DIR }}
+        run: |
+          falta=0
+          for v in SUPABASE_URL SUPABASE_KEY SSH_HOST SSH_USER SSH_PASSWORD SSH_DIR; do
+            if [ -z "${!v}" ]; then echo "Falta o segredo $v"; falta=1; fi
+          done
+          [ $falta = 0 ] || exit 1
+          # Proteção: só publica numa pasta que termina em /p/ (nunca na raiz do site)
+          case "$SSH_DIR" in */p/) ;; *) echo "SSH_DIR precisa terminar em /p/ (ex.: domains/saffier.cc/public_html/p/)"; exit 1;; esac
+
       - name: Criar config.php a partir dos segredos
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: |
-          test -n "$SUPABASE_URL" || { echo "Falta o segredo SUPABASE_URL"; exit 1; }
-          test -n "$SUPABASE_KEY" || { echo "Falta o segredo SUPABASE_KEY"; exit 1; }
           php -r '
             $c = ["supabase_url" => getenv("SUPABASE_URL"), "supabase_key" => getenv("SUPABASE_KEY")];
             file_put_contents("p/config.php", "<?php\nreturn " . var_export($c, true) . ";\n");
@@ -32,12 +47,18 @@ jobs:
           php -l p/config.php
           php -l p/index.php
 
-      - name: Enviar a pasta p/ por FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./p/
-          server-dir: ${{ secrets.FTP_DIR }}
+      - name: Enviar a pasta p/ por SSH (rsync)
+        env:
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_DIR: ${{ secrets.SSH_DIR }}
+        run: |
+          sudo apt-get install -y -qq sshpass rsync > /dev/null
+          PORTA="${SSH_PORT:-65002}"
+          SSH="ssh -p $PORTA -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$HOME/.ssh_known"
+          PAI="$(dirname "${SSH_DIR%/}")"
+          sshpass -e $SSH "$SSH_USER@$SSH_HOST" "test -d '$PAI' || { echo 'Pasta $PAI não existe no servidor. Confira o SSH_DIR.'; exit 1; }; mkdir -p '$SSH_DIR'"
+          # Sem --delete: nunca apaga nada no servidor, só envia e atualiza.
+          sshpass -e rsync -rlz --checksum --itemize-changes -e "$SSH" p/ "$SSH_USER@$SSH_HOST:$SSH_DIR"
