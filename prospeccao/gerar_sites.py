@@ -236,7 +236,7 @@ def barra_previa(nome: str, slug: str) -> str:
         href = f"mailto:{config.REMETENTE_EMAIL}?subject={quote('Site: ' + nome)}"
     return (
         '<div class="previa" role="note">'
-        f'<p>Esta é uma prévia que o Hugo, da Saffier, montou para {html.escape(nome)}. '
+        f'<p>Esta é uma prévia que o Hugo, da saffier.cc, montou para {html.escape(nome)}. '
         'Textos e fotos são ilustrativos e tudo pode ser ajustado.</p>'
         f'<a href="{html.escape(href)}">Quero este site</a>'
         '</div>'
