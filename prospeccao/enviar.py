@@ -141,7 +141,7 @@ def tem_mx(dominio: str) -> bool:
 
 def previa_abre(url: str) -> bool:
     try:
-        req = urllib.request.Request(url, method="GET", headers={"User-Agent": "saffier-check"})
+        req = urllib.request.Request(url, method="GET", headers={"User-Agent": "saffier-check-bot"})
         with urllib.request.urlopen(req, timeout=15) as r:
             return r.status == 200
     except Exception:

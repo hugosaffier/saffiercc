@@ -46,7 +46,7 @@ echo $html;
 
 // Registra a visita depois de entregar a página.
 $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
-$robo = (bool)preg_match('/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview|curl|wget|python|headless/i', $ua);
+$robo = (bool)preg_match('/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview|curl|wget|python|headless|saffier-check/i', $ua);
 // Quem está logado no painel (cookie do painel.php) é da casa: não conta como abertura nem avisa.
 if (!empty($_COOKIE['saffier_painel'])) {
     $robo = true;
