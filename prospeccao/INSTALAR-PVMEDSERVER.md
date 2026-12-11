@@ -97,6 +97,15 @@ Adicione a linha:
 0 9 * * 1-5 cd /srv/saffiercc/prospeccao && git -C /srv/saffiercc pull -q && .venv/bin/python rodar_dia.py >> logs/cron.log 2>&1
 ```
 
+Para comparar horários no relatório do painel, use três rodadas de 10 (8h, 12h e 20h de Brasília;
+horários abaixo em UTC). A das 20h leva `--qualquer-hora` porque fica fora da janela 8h-18h:
+
+```
+0 11 * * 1-5 cd /srv/saffiercc/prospeccao && git -C /srv/saffiercc pull -q && .venv/bin/python rodar_dia.py --lote 10 >> logs/cron.log 2>&1
+0 15 * * 1-5 cd /srv/saffiercc/prospeccao && git -C /srv/saffiercc pull -q && .venv/bin/python rodar_dia.py --lote 10 >> logs/cron.log 2>&1
+0 23 * * 1-5 cd /srv/saffiercc/prospeccao && git -C /srv/saffiercc pull -q && .venv/bin/python rodar_dia.py --lote 10 --qualquer-hora >> logs/cron.log 2>&1
+```
+
 O `git pull` faz o servidor usar sempre a versão mais nova dos scripts.
 
 ## Dia a dia

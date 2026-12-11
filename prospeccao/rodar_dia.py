@@ -13,6 +13,7 @@ Uso:
   python rodar_dia.py              # rotina completa (envia de verdade)
   python rodar_dia.py --ensaio     # busca e publica, mas só gera rascunhos de e-mail
   python rodar_dia.py --qualquer-hora
+  python rodar_dia.py --lote 10     # só 10 nesta rodada (ex.: 3 rodadas por dia no cron)
 
 Configuração: arquivo .env nesta pasta (veja .env.exemplo). Nunca vai para o Git.
 """
@@ -153,7 +154,7 @@ def gravar_contatados(pg):
     return n
 
 
-def publicar_envios(supabase_url: str):
+def publicar_envios(pg, supabase_url: str):
     """Manda saida/enviados.csv para a tabela envios do Supabase (alimenta o painel).
 
     Reenvia o registro inteiro a cada rodada (upsert por CNPJ), então também cobre
@@ -180,6 +181,19 @@ def publicar_envios(supabase_url: str):
     linhas = list(por_cnpj.values())
     if not linhas:
         return
+    # Dados para as métricas do painel (MEI, ramo, e-mail gratuito), direto da base da Receita.
+    ramo_do_cnae = {c: r for r, cs in CNAES.items() for c in cs}
+    detalhes = {}
+    try:
+        cur = pg.execute("select cnpj, mei, cnae_principal, email_dominio from prospeccao.empresas "
+                         "where cnpj = any(%s)", (list(por_cnpj),))
+        for cnpj, mei, cnae, dominio in cur.fetchall():
+            detalhes[cnpj] = {"mei": mei, "ramo": ramo_do_cnae.get(cnae),
+                              "email_gratuito": (dominio or "").lower() in EMAILS_GRATUITOS}
+    except Exception as e:
+        log.error("Painel: não consegui ler MEI/ramo da base: %s", e)
+    for l in linhas:
+        l.update(detalhes.get(l["cnpj"], {"mei": None, "ramo": None, "email_gratuito": None}))
     chave = os.environ["SAFFIER_SUPABASE_SECRET"].strip()
     cab = {"apikey": chave, "Content-Type": "application/json",
            "Prefer": "resolution=merge-duplicates,return=minimal"}
@@ -210,6 +224,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ensaio", action="store_true", help="publica as prévias mas não envia e-mail")
     ap.add_argument("--qualquer-hora", action="store_true")
+    ap.add_argument("--lote", type=int, default=0,
+                    help="e-mails nesta rodada (padrão: LOTE_DIA do .env); útil com várias rodadas por dia")
     a = ap.parse_args()
 
     LOGS.mkdir(exist_ok=True)
@@ -224,7 +240,7 @@ def main():
     ramos = [r.strip() for r in os.getenv("RAMOS", "estetica,restaurante,academia").split(",") if r.strip()]
     uf = os.getenv("UF", "RJ")
     municipio = os.getenv("MUNICIPIO", "RIO DE JANEIRO")
-    lote = int(os.getenv("LOTE_DIA", str(config.LIMITE_POR_DIA)))
+    lote = a.lote or int(os.getenv("LOTE_DIA", str(config.LIMITE_POR_DIA)))
     # MEI sem nome fantasia é descartado pelo gerador (a razão social é o nome da pessoa + CPF).
     incluir_mei = os.getenv("INCLUIR_MEI", "sim").lower() in ("sim", "1", "true")
 
@@ -249,7 +265,7 @@ def main():
         n = gravar_contatados(pg)
         log.info("Contatados registrados no banco: %d no total do registro local", n)
 
-    publicar_envios(config.SUPABASE_URL)
+        publicar_envios(pg, config.SUPABASE_URL)
 
 
 if __name__ == "__main__":

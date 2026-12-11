@@ -164,6 +164,15 @@ td.nome small{display:block;color:var(--suave)}
 .login input{width:100%;padding:10px 12px;border:1px solid var(--linha);border-radius:8px;margin-bottom:12px}
 .erro{color:#A3134A;margin:0 0 12px}
 .dica{color:var(--suave);font-size:13px;margin:14px 0 0}
+.secao{font-size:16px;margin:30px 0 6px}
+.grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin-top:14px}
+.grupo{background:var(--branco);border:1px solid var(--linha);border-radius:10px;padding:6px 4px 4px}
+.grupo h3{font-size:13.5px;margin:8px 12px 4px}
+.grupo th,.grupo td{padding:6px 12px}
+.grupo td.rotulo{white-space:normal}
+.barra{display:inline-block;vertical-align:middle;width:90px;height:8px;border-radius:4px;background:#EFEDE7;overflow:hidden;margin-right:8px}
+.barra span{display:block;height:100%;background:var(--verde)}
+.pct{font-variant-numeric:tabular-nums;font-weight:600}
 CSS;
 }
 
@@ -179,6 +188,70 @@ function tela_login(string $erro): void
        . '<input type="password" name="senha" placeholder="Senha" autocomplete="current-password" required autofocus>'
        . '<button class="btn principal" type="submit">Entrar</button>'
        . '</form></div></body></html>';
+}
+
+/** Taxa de abertura da prévia por horário, dia, ramo, MEI e tipo de e-mail. */
+function relatorio(array $linhas): void
+{
+    $dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    $grupos = [
+        'Horário do envio'  => fn($l) => quando($l['enviado_em'] ?? null, 'H') . 'h',
+        'Dia da semana'     => fn($l) => $dias[(int)quando($l['enviado_em'] ?? null, 'w')],
+        'Ramo'              => fn($l) => ucfirst(str_replace('custom/', '', (string)($l['ramo'] ?? ''))) ?: 'Sem dado',
+        'Tipo de empresa'   => fn($l) => ($l['mei'] ?? null) === null ? 'Sem dado' : ($l['mei'] ? 'MEI' : 'Empresa (não MEI)'),
+        'E-mail do cliente' => fn($l) => ($l['email_gratuito'] ?? null) === null ? 'Sem dado'
+                                         : ($l['email_gratuito'] ? 'Gmail/Hotmail etc. (assunto "Site para…")'
+                                                                  : 'Domínio próprio (assunto "Uma ideia para o site de…")'),
+    ];
+
+    $enviados = array_values(array_filter($linhas, fn($l) => ($l['status'] ?? '') === 'enviado'));
+    $horas = [];
+    foreach ($enviados as $l) {
+        if (!empty($l['primeira_abertura']) && !empty($l['enviado_em'])) {
+            $horas[] = (strtotime($l['primeira_abertura']) - strtotime($l['enviado_em'])) / 3600;
+        }
+    }
+    sort($horas);
+    $mediana = $horas ? $horas[intdiv(count($horas), 2)] : null;
+
+    echo '<h2 class="secao">Relatório: quem abre a prévia</h2>';
+    if (!$enviados) {
+        echo '<p class="dica">Aparece aqui depois dos primeiros envios.</p>';
+        return;
+    }
+    echo '<p class="dica">"Abriu" = clicou no link e abriu a prévia (pessoas; robôs e suas visitas logado não contam).'
+       . ($mediana !== null ? ' Tempo típico entre o envio e a primeira abertura: <b>'
+           . ($mediana < 1 ? round($mediana * 60) . ' min' : ($mediana < 48 ? round($mediana, 1) . ' h' : round($mediana / 24, 1) . ' dias'))
+           . '</b>.' : '')
+       . ' Com menos de 30 envios num grupo, a diferença ainda pode ser sorte.</p>';
+    echo '<div class="grupos">';
+    foreach ($grupos as $titulo => $chave) {
+        $g = [];
+        foreach ($enviados as $l) {
+            $k = $chave($l);
+            $g[$k] ??= [0, 0];
+            $g[$k][0]++;
+            if ((int)($l['aberturas'] ?? 0) > 0) {
+                $g[$k][1]++;
+            }
+        }
+        if ($titulo === 'Horário do envio') {
+            ksort($g, SORT_NATURAL);
+        } elseif ($titulo === 'Dia da semana') {
+            uksort($g, fn($a, $b) => array_search($a, $dias) <=> array_search($b, $dias));
+        } else {
+            uasort($g, fn($a, $b) => $b[0] <=> $a[0]);
+        }
+        echo '<div class="grupo"><h3>' . e($titulo) . '</h3><table><thead><tr><th></th>'
+           . '<th class="num">Enviados</th><th class="num">Abriram</th><th>Taxa</th></tr></thead><tbody>';
+        foreach ($g as $nome => [$n, $ab]) {
+            $taxa = $n ? round(100 * $ab / $n) : 0;
+            echo '<tr><td class="rotulo">' . e($nome) . '</td><td class="num">' . $n . '</td><td class="num">' . $ab . '</td>'
+               . '<td><div class="barra"><span style="width:' . $taxa . '%"></span></div><b class="pct">' . $taxa . '%</b></td></tr>';
+        }
+        echo '</tbody></table></div>';
+    }
+    echo '</div>';
 }
 
 function tela_painel(array $linhas): void
@@ -227,6 +300,9 @@ function tela_painel(array $linhas): void
        . '<div class="cartao"><b>' . $taxa . '%</b><small>taxa de abertura</small></div>'
        . '</section>';
 
+    relatorio($linhas);
+
+    echo '<h2 class="secao">Envios</h2>';
     echo '<div class="filtros">'
        . '<input id="busca" type="search" placeholder="Buscar por nome, e-mail, bairro ou CNPJ">'
        . '<select id="f-abertura"><option value="">Todos</option><option value="sim">Só quem abriu</option><option value="nao">Não abriram</option><option value="recusado">Recusados</option></select>'

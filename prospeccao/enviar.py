@@ -132,7 +132,9 @@ def previa_abre(url: str) -> bool:
 
 
 def horario_comercial() -> bool:
-    agora = datetime.now()
+    # Hora de Brasília, mesmo com o servidor em UTC.
+    from zoneinfo import ZoneInfo
+    agora = datetime.now(ZoneInfo("America/Sao_Paulo"))
     return agora.weekday() < 5 and 8 <= agora.hour < 18
 
 
