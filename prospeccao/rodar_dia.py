@@ -88,7 +88,7 @@ where e.uf = %(uf)s
   and e.cnae_principal = any(%(cnaes)s)
   and e.email is not null
   and not e.contato_terceiro
-  and not e.mei
+  and (%(incluir_mei)s or not e.mei)
   and e.data_abertura < now() - interval '2 years'
   and e.matriz_filial = 'MATRIZ'
   and not exists (select 1 from prospeccao.contatados c where c.cnpj = e.cnpj or c.email = e.email)
@@ -99,11 +99,12 @@ limit %(limite)s
 """
 
 
-def buscar_leads(pg, ramos: list[str], uf: str, municipio: str, limite: int) -> Path:
+def buscar_leads(pg, ramos: list[str], uf: str, municipio: str, limite: int, incluir_mei: bool) -> Path:
     cnaes = [c for r in ramos for c in CNAES[r]]
     cur = pg.execute(CONSULTA, {
         "c_est": CNAES["estetica"], "c_res": CNAES["restaurante"], "c_aca": CNAES["academia"],
         "gratis": EMAILS_GRATUITOS, "uf": uf, "municipio": municipio, "cnaes": cnaes, "limite": limite,
+        "incluir_mei": incluir_mei,
     })
     colunas = [d.name for d in cur.description]
     linhas = cur.fetchall()
@@ -175,6 +176,8 @@ def main():
     uf = os.getenv("UF", "RJ")
     municipio = os.getenv("MUNICIPIO", "RIO DE JANEIRO")
     lote = int(os.getenv("LOTE_DIA", str(config.LIMITE_POR_DIA)))
+    # MEI sem nome fantasia é descartado pelo gerador (a razão social é o nome da pessoa + CPF).
+    incluir_mei = os.getenv("INCLUIR_MEI", "sim").lower() in ("sim", "1", "true")
 
     with psycopg.connect(os.environ["PG_URL"], autocommit=True) as pg:
         pg.execute(TABELAS)
@@ -182,7 +185,7 @@ def main():
         # O registro local pode ter envios de rodadas anteriores: grava antes de selecionar.
         gravar_contatados(pg)
         # Pega o triplo do lote: parte cai por e-mail inválido ou domínio sem servidor.
-        leads = buscar_leads(pg, ramos, uf, municipio, lote * 3)
+        leads = buscar_leads(pg, ramos, uf, municipio, lote * 3, incluir_mei)
 
         if rodar([sys.executable, "gerar_sites.py", str(leads), "--publicar"]) != 0:
             sys.exit("Falha ao publicar as prévias (veja o log).")

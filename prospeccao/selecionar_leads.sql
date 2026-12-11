@@ -36,7 +36,7 @@ WHERE e.uf = 'RJ'
                            '9313100')                              -- academia
   AND e.email IS NOT NULL
   AND NOT e.contato_terceiro          -- fora e-mail de contador/escritório e DDD de fora
-  AND NOT e.mei                       -- piloto: ME/EPP
+  -- MEI incluído (o gerador pula MEI sem nome fantasia). Para tirar: AND NOT e.mei
   AND e.data_abertura < now() - interval '2 years'
   AND e.matriz_filial = 'MATRIZ'
 ORDER BY random()
