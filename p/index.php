@@ -70,8 +70,16 @@ function rpc(string $funcao, array $corpo, array $cfg, float $timeout = 4.0): ?s
     ]);
     $resp = curl_exec($ch);
     $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $erroCurl = curl_errno($ch);
     curl_close($ch);
-    return ($resp !== false && $status >= 200 && $status < 300) ? (string)$resp : null;
+    if ($resp !== false && $status >= 200 && $status < 300) {
+        return (string)$resp;
+    }
+    // Guarda só o código do erro (sem dados sensíveis) para o diagnóstico na página 404.
+    $j = is_string($resp) ? json_decode($resp, true) : null;
+    $GLOBALS['diag'] = $funcao . ' http=' . $status . ' curl=' . $erroCurl
+        . (is_array($j) && isset($j['code']) ? ' code=' . preg_replace('/[^A-Za-z0-9_]/', '', (string)$j['code']) : '');
+    return null;
 }
 
 function buscar_previa(string $slug, array $cfg): ?array
@@ -143,6 +151,8 @@ function nao_encontrada(): void
 {
     http_response_code(404);
     header('Content-Type: text/html; charset=utf-8');
+    $diag = isset($GLOBALS['diag']) ? $GLOBALS['diag'] : 'sem_linha';
+    echo '<!-- diag: ' . htmlspecialchars($diag) . ' -->';
     echo '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
        . '<meta name="robots" content="noindex"><title>Prévia não encontrada | Saffier</title>'
        . '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#F6F5F1;color:#1F2E29;text-align:center;padding:24px}'
