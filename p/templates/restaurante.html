@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{nome}} | {{bairro}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,800;1,400&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --carvao:#1C1714; --creme:#F7F1E8; --papel:#FFFBF5;
+    --acento:{{cor_a}}; --apoio:{{cor_b}}; --ouro:#C8963E;
+    --serif:"Playfair Display",Georgia,serif; --sans:"Karla",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);font-size:17px;line-height:1.6;color:var(--carvao);background:var(--papel)}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--ouro);outline-offset:3px}
+  p,h1,h2{text-wrap:pretty}
+
+  .previa{display:flex;gap:16px;align-items:center;justify-content:center;padding:9px 20px;background:#0E0C0B;color:#E7E2DA;font-size:13.5px;line-height:1.4;text-align:center}
+  .previa a{flex:none;color:#0E0C0B;background:#F1E6D2;text-decoration:none;font-weight:700;padding:6px 12px;border-radius:4px}
+
+  .nav{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;
+    max-width:1200px;margin:0 auto;padding:22px 28px;color:var(--creme)}
+  .nav .marca{font-family:var(--serif);font-weight:600;font-size:22px;text-decoration:none}
+  .nav ul{display:flex;gap:28px;list-style:none;font-weight:500}
+  .nav ul a{text-decoration:none;opacity:.85}
+  .nav ul a:hover{opacity:1}
+
+  .hero{position:relative;min-height:88vh;display:flex;align-items:flex-end;color:var(--creme);
+    background:var(--carvao) url("{{foto_hero_url}}") center/cover no-repeat}
+  .hero::before{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(20,16,14,.55) 0%,rgba(20,16,14,.15) 35%,rgba(20,16,14,.88) 100%)}
+  .hero-in{position:relative;width:100%;max-width:1200px;margin:0 auto;padding:0 28px 72px}
+  .local{font-size:15px;letter-spacing:.02em;opacity:.85;margin-bottom:14px}
+  .hero h1{font-family:var(--serif);font-weight:800;font-size:clamp(48px,8.5vw,120px);line-height:.95;letter-spacing:-.02em;max-width:14ch;overflow-wrap:anywhere}
+  .hero .sub{font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.6vw,32px);margin:18px 0 32px;opacity:.95}
+  .botoes{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;
+    font-weight:700;text-decoration:none;transition:transform .15s ease, background .2s ease}
+  .btn:active{transform:scale(.98)}
+  .btn-cheio{background:var(--acento);color:#fff}
+  .btn-cheio:hover{background:color-mix(in srgb,var(--acento) 85%,#000)}
+  .btn-linha{border:1.5px solid rgba(247,241,232,.7);color:var(--creme)}
+  .btn-linha:hover{background:rgba(247,241,232,.12)}
+  .btn svg{width:20px;height:20px;flex:none}
+
+  section{padding:110px 28px}
+  .wrap{max-width:1200px;margin:0 auto}
+  .rotulo{font-size:15px;color:var(--acento);font-weight:700;margin-bottom:10px}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(36px,4.6vw,60px);line-height:1.05;letter-spacing:-.01em}
+
+  .cardapio .wrap{display:grid;grid-template-columns:5fr 6fr;gap:72px;align-items:center}
+  .cardapio figure img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px}
+  .cardapio ul{list-style:none;margin:36px 0 28px}
+  .cardapio li{display:flex;align-items:baseline;gap:14px;padding:16px 0;font-family:var(--serif);font-size:clamp(21px,2.2vw,26px)}
+  .cardapio li::after{content:"";flex:1;order:1;border-bottom:1.5px dotted rgba(28,23,20,.35);transform:translateY(-6px)}
+  .cardapio li::before{content:"";order:2;width:9px;height:9px;border-radius:50%;background:var(--ouro);flex:none}
+  .nota{color:#6B625A;font-size:15px}
+
+  .galeria{padding:0 28px}
+  .galeria .wrap{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+  .galeria img{width:100%;height:420px;object-fit:cover;border-radius:6px}
+
+  .historia .wrap{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:end}
+  .historia .ano{margin:0;max-width:none;font-family:var(--serif);font-weight:800;font-size:clamp(110px,16vw,220px);line-height:.8;color:var(--acento);letter-spacing:-.04em}
+  .historia .ano small{display:block;font-family:var(--sans);font-weight:500;font-size:17px;letter-spacing:0;color:var(--carvao);margin-bottom:18px}
+  .historia p{font-size:20px;max-width:44ch;margin-top:22px}
+
+  .visita{background:var(--carvao);color:var(--creme)}
+  .visita .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:64px;align-items:center}
+  .visita .rotulo{color:var(--ouro)}
+  .dados{margin:32px 0 36px;display:grid;gap:18px}
+  .dados dt{font-size:14px;opacity:.65}
+  .dados dd{font-size:20px}
+  .visita iframe{width:100%;height:420px;border:0;border-radius:6px;filter:grayscale(.3) contrast(1.05)}
+
+  footer{background:#0E0C0B;color:#A39A90;padding:40px 28px;text-align:center;font-size:15px}
+  footer strong{display:block;font-family:var(--serif);color:var(--creme);font-size:24px;font-weight:600;margin-bottom:4px}
+
+  .flutua{display:none}
+
+  @media (max-width:860px){
+    .nav ul{display:none}
+    .hero{min-height:82vh}
+    .hero-in{padding-bottom:48px}
+    section{padding:80px 22px}
+    .cardapio .wrap,.historia .wrap,.visita .wrap{grid-template-columns:1fr;gap:40px}
+    .cardapio figure{order:2}
+    .galeria{padding:0 22px}
+    .galeria .wrap{grid-template-columns:1fr 1fr}
+    .galeria img{height:220px}
+    .galeria img:first-child{grid-column:1/-1;height:280px}
+    .visita iframe{height:300px}
+    .previa{flex-direction:column;gap:8px}
+    .flutua{display:flex;position:fixed;z-index:20;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;
+      align-items:center;justify-content:center;background:var(--acento);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+    .flutua svg{width:28px;height:28px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+{{previa_html}}
+
+<header class="hero" id="topo">
+  <nav class="nav" aria-label="Principal">
+    <a class="marca" href="#topo">{{nome}}</a>
+    <ul>
+      <li><a href="#cardapio">Cardápio</a></li>
+      <li><a href="#historia">Nossa história</a></li>
+      <li><a href="#visita">Como chegar</a></li>
+    </ul>
+  </nav>
+  <div class="hero-in">
+    <p class="local">{{bairro}}, Rio de Janeiro</p>
+    <h1>{{nome}}</h1>
+    <p class="sub">{{titulo}}</p>
+    <div class="botoes">
+      {{cta_html}}
+      <a class="btn btn-linha" href="{{rota_url}}" target="_blank" rel="noopener">Como chegar</a>
+    </div>
+  </div>
+</header>
+
+<section class="cardapio" id="cardapio">
+  <div class="wrap">
+    <figure><img src="{{foto_lateral_url}}" alt="Prato servido na mesa" loading="lazy"></figure>
+    <div>
+      <p class="rotulo">Na casa</p>
+      <h2>O que servimos</h2>
+      <ul>
+{{servicos_html}}
+      </ul>
+      <p class="nota">{{intro}}</p>
+    </div>
+  </div>
+</section>
+
+<div class="galeria" aria-hidden="true">
+  <div class="wrap">
+    <img src="{{foto_1_url}}" alt="" loading="lazy">
+    <img src="{{foto_2_url}}" alt="" loading="lazy">
+    <img src="{{foto_3_url}}" alt="" loading="lazy">
+  </div>
+</div>
+
+<section class="historia" id="historia">
+  <div class="wrap">
+    <p class="ano"><small>Servindo {{em_bairro}} desde</small>{{ano}}</p>
+    <div>
+      <p class="rotulo">Nossa história</p>
+      <h2>Feito com cuidado, todo dia.</h2>
+      <p>{{sobre}}</p>
+    </div>
+  </div>
+</section>
+
+<section class="visita" id="visita">
+  <div class="wrap">
+    <div>
+      <p class="rotulo">Venha nos visitar</p>
+      <h2>Esperamos você.</h2>
+      <dl class="dados">
+        <div><dt>Endereço</dt><dd>{{endereco}}</dd></div>
+        <div><dt>Contato</dt><dd>{{telefone}}</dd></div>
+      </dl>
+      <div class="botoes">
+        {{cta_html}}
+        <a class="btn btn-linha" href="{{rota_url}}" target="_blank" rel="noopener">Abrir no mapa</a>
+      </div>
+    </div>
+    <iframe title="Mapa de {{nome}}" loading="lazy" src="{{mapa_url}}"></iframe>
+  </div>
+</section>
+
+<footer>
+  <strong>{{nome}}</strong>
+  {{bairro}}, Rio de Janeiro
+</footer>
+{{flutua_html}}
+</body>
+</html>

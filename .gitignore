@@ -1,0 +1,7 @@
+# segredos e dados locais
+p/config.php
+.env
+*.env
+prospeccao/saida/
+prospeccao/*.csv
+__pycache__/

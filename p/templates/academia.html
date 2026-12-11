@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{nome}} | {{bairro}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --preto:#0F1115; --grafite:#191C22; --linha:#2A2E36; --cinza:#A3A9B3; --branco:#F5F6F8;
+    --acento:{{cor_a}}; --sobre-acento:#0F1115;
+    --cond:"Barlow Condensed",Impact,sans-serif; --sans:"Barlow",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);font-size:17px;line-height:1.6;color:var(--branco);background:var(--preto)}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  a:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+  p,h1,h2{text-wrap:pretty}
+
+  .previa{display:flex;gap:16px;align-items:center;justify-content:center;padding:9px 20px;background:#000;color:#D9DCE1;font-size:13.5px;line-height:1.4;text-align:center}
+  .previa a{flex:none;color:#000;background:#F5F6F8;text-decoration:none;font-weight:600;padding:6px 12px;border-radius:4px}
+
+  .hero{position:relative;min-height:92vh;display:flex;flex-direction:column;
+    background:var(--preto) url("{{foto_hero_url}}") center/cover no-repeat;
+    clip-path:polygon(0 0,100% 0,100% 92%,0 100%)}
+  .hero::before{content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(15,17,21,.92) 0%,rgba(15,17,21,.6) 55%,rgba(15,17,21,.25) 100%)}
+  .nav{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;max-width:1240px;margin:0 auto;padding:24px 28px}
+  .marca{font-family:var(--cond);font-weight:800;font-size:26px;text-transform:uppercase;text-decoration:none;letter-spacing:.01em}
+  .nav ul{display:flex;gap:30px;list-style:none;font-weight:500}
+  .nav ul a{text-decoration:none;opacity:.8}
+  .nav ul a:hover{opacity:1;color:var(--acento)}
+  .hero-in{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:1240px;margin:0 auto;padding:40px 28px 120px}
+  .local{color:var(--acento);font-weight:600;margin-bottom:12px}
+  h1{font-family:var(--cond);font-weight:800;font-style:italic;text-transform:uppercase;
+    font-size:clamp(64px,11vw,168px);line-height:.86;letter-spacing:-.01em;max-width:11ch;overflow-wrap:anywhere}
+  .sub{font-size:clamp(20px,2.2vw,26px);font-weight:500;margin:22px 0 10px;max-width:30ch}
+  .intro{color:#C9CDD4;max-width:46ch;margin-bottom:34px}
+  .botoes{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 28px;
+    font-family:var(--cond);font-weight:800;font-size:20px;text-transform:uppercase;letter-spacing:.02em;text-decoration:none;
+    clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:transform .15s ease, filter .2s ease}
+  .btn:hover{filter:brightness(1.1)}
+  .btn:active{transform:scale(.98)}
+  .btn-cheio{background:var(--acento);color:var(--sobre-acento)}
+  .btn-linha{background:rgba(245,246,248,.12);color:var(--branco)}
+  .btn svg{width:20px;height:20px}
+
+  section{padding:110px 28px}
+  .wrap{max-width:1240px;margin:0 auto}
+  .rotulo{color:var(--acento);font-weight:600;margin-bottom:10px}
+  h2{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:clamp(44px,6vw,84px);line-height:.92}
+
+  .modalidades .topo{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:48px}
+  .modalidades .topo p{color:var(--cinza);max-width:38ch}
+  .modalidades ul{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--linha);border:2px solid var(--linha)}
+  .modalidades li{background:var(--grafite);padding:34px 28px;min-height:150px;display:flex;align-items:flex-end;
+    font-family:var(--cond);font-weight:600;font-size:30px;line-height:1.05;text-transform:uppercase;position:relative;transition:background .2s ease}
+  .modalidades li::before{content:"";position:absolute;top:28px;left:28px;width:36px;height:4px;background:var(--acento)}
+  .modalidades li:hover{background:#20242B}
+
+  .faixa{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:4px}
+  .faixa img{width:100%;height:440px;object-fit:cover;filter:grayscale(.25) contrast(1.05)}
+
+  .sobre .wrap{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+  .sobre .desde{margin:0;max-width:none;font-family:var(--cond);font-weight:800;font-style:italic;font-size:clamp(130px,18vw,260px);line-height:.8;color:transparent;
+    -webkit-text-stroke:2px var(--acento)}
+  .sobre .desde span{display:block;font-family:var(--sans);font-style:normal;font-weight:600;font-size:17px;color:var(--branco);-webkit-text-stroke:0;margin-bottom:16px}
+  .sobre p{font-size:20px;color:#D5D8DE;margin-top:20px;max-width:44ch}
+
+  .contato{background:var(--grafite)}
+  .contato .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:64px;align-items:center}
+  .dados{margin:30px 0 34px;display:grid;gap:18px}
+  .dados dt{font-size:14px;color:var(--cinza)}
+  .dados dd{font-size:20px;font-weight:500}
+  iframe{width:100%;height:420px;border:0;filter:grayscale(1) invert(.9) contrast(.9)}
+
+  footer{padding:40px 28px;text-align:center;color:var(--cinza);font-size:15px;border-top:1px solid var(--linha)}
+  footer strong{display:block;font-family:var(--cond);font-weight:800;font-size:30px;text-transform:uppercase;color:var(--branco)}
+
+  .flutua{display:none}
+
+  @media (max-width:860px){
+    .nav ul{display:none}
+    .hero{min-height:88vh;clip-path:polygon(0 0,100% 0,100% 95%,0 100%)}
+    .hero::before{background:linear-gradient(180deg,rgba(15,17,21,.55) 0%,rgba(15,17,21,.92) 70%)}
+    .hero-in{justify-content:flex-end;padding-bottom:72px}
+    section{padding:80px 22px}
+    .modalidades .topo{flex-direction:column;align-items:flex-start;gap:16px}
+    .modalidades ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .modalidades li{min-height:120px;font-size:21px;padding:26px 16px;min-width:0;overflow-wrap:anywhere;hyphens:auto}
+    .btn{font-size:18px;padding:0 22px;white-space:nowrap}
+    .modalidades li::before{top:22px;left:18px}
+    .faixa{grid-template-columns:1fr 1fr}
+    .faixa img{height:220px}
+    .faixa img:first-child{grid-column:1/-1;height:260px}
+    .sobre .wrap,.contato .wrap{grid-template-columns:1fr;gap:36px}
+    iframe{height:300px}
+    .previa{flex-direction:column;gap:8px}
+    .flutua{display:flex;position:fixed;z-index:20;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;
+      align-items:center;justify-content:center;background:var(--acento);color:var(--sobre-acento);box-shadow:0 6px 20px rgba(0,0,0,.45)}
+    .flutua svg{width:28px;height:28px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.modalidades li{transition:none}}
+</style>
+</head>
+<body>
+{{previa_html}}
+
+<header class="hero">
+  <nav class="nav" aria-label="Principal">
+    <a class="marca" href="#">{{nome}}</a>
+    <ul>
+      <li><a href="#modalidades">Modalidades</a></li>
+      <li><a href="#sobre">Sobre</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul>
+  </nav>
+  <div class="hero-in">
+    <p class="local">{{bairro}}, Rio de Janeiro</p>
+    <h1>{{nome}}</h1>
+    <p class="sub">{{titulo}}</p>
+    <p class="intro">{{intro}}</p>
+    <div class="botoes">
+      {{cta_html}}
+      <a class="btn btn-linha" href="#modalidades">Ver modalidades</a>
+    </div>
+  </div>
+</header>
+
+<section class="modalidades" id="modalidades">
+  <div class="wrap">
+    <div class="topo">
+      <div>
+        <p class="rotulo">Modalidades</p>
+        <h2>O que tem aqui</h2>
+      </div>
+      <p>Passe aqui para conhecer a estrutura e conversar com a equipe.</p>
+    </div>
+    <ul>
+{{servicos_html}}
+    </ul>
+  </div>
+</section>
+
+<div class="faixa" aria-hidden="true">
+  <img src="{{foto_1_url}}" alt="" loading="lazy">
+  <img src="{{foto_2_url}}" alt="" loading="lazy">
+  <img src="{{foto_3_url}}" alt="" loading="lazy">
+</div>
+
+<section class="sobre" id="sobre">
+  <div class="wrap">
+    <p class="desde"><span>Treinando {{em_bairro}} desde</span>{{ano}}</p>
+    <div>
+      <p class="rotulo">Quem somos</p>
+      <h2>Aqui ninguém treina sozinho.</h2>
+      <p>{{sobre}}</p>
+    </div>
+  </div>
+</section>
+
+<section class="contato" id="contato">
+  <div class="wrap">
+    <div>
+      <p class="rotulo">Venha treinar</p>
+      <h2>Venha conhecer.</h2>
+      <dl class="dados">
+        <div><dt>Endereço</dt><dd>{{endereco}}</dd></div>
+        <div><dt>Contato</dt><dd>{{telefone}}</dd></div>
+      </dl>
+      <div class="botoes">
+        {{cta_html}}
+        <a class="btn btn-linha" href="{{rota_url}}" target="_blank" rel="noopener">Como chegar</a>
+      </div>
+    </div>
+    <iframe title="Mapa de {{nome}}" loading="lazy" src="{{mapa_url}}"></iframe>
+  </div>
+</section>
+
+<footer>
+  <strong>{{nome}}</strong>
+  {{bairro}}, Rio de Janeiro
+</footer>
+{{flutua_html}}
+</body>
+</html>
