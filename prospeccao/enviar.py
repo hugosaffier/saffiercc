@@ -86,6 +86,23 @@ Se não for o momento, sem problema. Este é o único e-mail que vou mandar.
 ASSUNTO_SEM_SITE = "Site para {nome}"
 ASSUNTO_COM_SITE = "Uma ideia para o site de {nome}"
 
+# MEI cujo "nome da empresa" é o nome do próprio dono: fala com a pessoa, sem citar o nome.
+PESSOA = """Oi, tudo bem?
+
+Sou o Hugo, da Saffier, um estúdio de sites aqui no Rio. Vi que você tem um negócio de {ramo_txt}{bairro_txt} e criei um modelo de site para ele, com os serviços e o endereço:
+
+{url}
+
+Não precisa pagar nada para ver. Se gostar, é só responder este e-mail ou me chamar no WhatsApp {whats} que a gente ajusta com as suas fotos e coloca no ar em poucos dias.{preco}
+
+Se não for o momento, sem problema. Este é o único e-mail que vou mandar.
+
+{assinatura}
+"""
+
+ASSUNTO_PESSOA = "Criei um site para o seu negócio"
+RAMO_TXT = {"estetica": "beleza", "restaurante": "alimentação", "academia": "academia"}
+
 
 # ------------------------------------------------------------------ apoio
 def ler_registro() -> list[dict]:
@@ -143,10 +160,18 @@ def montar_email(lead: dict) -> EmailMessage:
     sem_site = str(lead.get("email_gratuito", "")).lower() in sim
     eh_mei = str(lead.get("mei", "")).lower() in sim
     whats = config.HUGO_TELEFONE_ASSINATURA or "(21) 98895-0800"
-    corpo = (SEM_SITE if sem_site else COM_SITE).format(
-        nome=lead["nome"], url=lead["url"], whats=whats,
-        preco=(" " + PRECO_MEI) if eh_mei else "", assinatura=ASSINATURA)
-    assunto = (ASSUNTO_SEM_SITE if sem_site else ASSUNTO_COM_SITE).format(nome=lead["nome"])
+    preco = (" " + PRECO_MEI) if eh_mei else ""
+    if str(lead.get("nome_pessoa", "")).lower() in sim:
+        bairro = (lead.get("bairro") or "").strip()
+        corpo = PESSOA.format(
+            ramo_txt=RAMO_TXT.get(lead.get("ramo", ""), "serviços"),
+            bairro_txt=f" em {bairro}" if bairro else "",
+            url=lead["url"], whats=whats, preco=preco, assinatura=ASSINATURA)
+        assunto = ASSUNTO_PESSOA
+    else:
+        corpo = (SEM_SITE if sem_site else COM_SITE).format(
+            nome=lead["nome"], url=lead["url"], whats=whats, preco=preco, assinatura=ASSINATURA)
+        assunto = (ASSUNTO_SEM_SITE if sem_site else ASSUNTO_COM_SITE).format(nome=lead["nome"])
 
     msg = EmailMessage()
     msg["From"] = formataddr((config.REMETENTE_NOME, config.REMETENTE_EMAIL))

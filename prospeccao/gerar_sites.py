@@ -197,6 +197,23 @@ def nome_empresa(fantasia: str, razao: str) -> str:
     return titulo(bruto) if bruto else ""
 
 
+def nome_e_pessoa(fantasia: str, razao: str) -> bool:
+    """MEI cujo nome fantasia é só o nome do dono.
+
+    A razão social de empresário individual é o nome da pessoa com o CPF no fim
+    ("MARIA DA SILVA 12345678900") ou, nas mais novas, com a raiz do CNPJ na frente
+    ("16.972.024 MARIA DA SILVA").
+    """
+    razao = razao or ""
+    if not (re.search(r"\d{11}", razao) or re.match(r"\s*\d{2}\.?\d{3}\.?\d{3}\s", razao)):
+        return False
+    def palavras(t: str) -> set[str]:
+        t = unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().upper()
+        return {p for p in re.findall(r"[A-Z]+", t) if len(p) > 1}
+    f, r = palavras(fantasia), palavras(razao)
+    return not f or (len(f) >= 2 and f <= r)
+
+
 def slugify(txt: str) -> str:
     t = unicodedata.normalize("NFKD", txt).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")[:50]
@@ -383,6 +400,7 @@ def main():
             "email_gratuito": lead.get("email_gratuito", ""),
             "email_dominio": lead.get("email_dominio", ""),
             "mei": lead.get("mei", ""),
+            "nome_pessoa": "t" if nome_e_pessoa(lead.get("nome_fantasia", ""), lead.get("razao_social", "")) else "f",
             "url": f"{config.BASE_URL}{slug}",
         })
 
@@ -404,7 +422,7 @@ def main():
                  prefer="resolution=merge-duplicates,return=minimal")
 
     with open(SAIDA / "fila_envio.csv", "w", newline="", encoding="utf-8") as f:
-        campos = ["cnpj", "email", "nome", "ramo", "bairro", "email_gratuito", "email_dominio", "mei", "url"]
+        campos = ["cnpj", "email", "nome", "ramo", "bairro", "email_gratuito", "email_dominio", "mei", "nome_pessoa", "url"]
         w = csv.DictWriter(f, fieldnames=campos)
         w.writeheader()
         w.writerows(fila)
