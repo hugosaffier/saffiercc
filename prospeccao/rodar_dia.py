@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""
+Rotina diária da prospecção (roda no pvmedserver, pelo cron).
+
+  1. Busca leads novos direto no Postgres da Receita, pulando quem já foi
+     contatado ou pediu para sair (tabelas prospeccao.contatados e prospeccao.bloqueados).
+  2. Publica as prévias no Supabase (gerar_sites.py --publicar).
+  3. Envia o lote do dia pela Hostinger (enviar.py --enviar).
+  4. Grava quem recebeu em prospeccao.contatados, para nunca repetir.
+
+Uso:
+  python rodar_dia.py              # rotina completa (envia de verdade)
+  python rodar_dia.py --ensaio     # busca e publica, mas só gera rascunhos de e-mail
+  python rodar_dia.py --qualquer-hora
+
+Configuração: arquivo .env nesta pasta (veja .env.exemplo). Nunca vai para o Git.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import logging
+import os
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+PASTA = Path(__file__).resolve().parent
+SAIDA = PASTA / "saida"
+LOGS = PASTA / "logs"
+
+log = logging.getLogger("rodar_dia")
+
+CNAES = {
+    "estetica": ["9602501", "9602502"],
+    "restaurante": ["5611201", "5611203", "5611204", "5611205"],
+    "academia": ["9313100"],
+}
+EMAILS_GRATUITOS = ["gmail.com", "hotmail.com", "outlook.com", "yahoo.com", "yahoo.com.br", "live.com",
+                    "bol.com.br", "uol.com.br", "terra.com.br", "ig.com.br", "icloud.com", "msn.com",
+                    "globo.com", "oi.com.br"]
+
+
+def carregar_env():
+    arq = PASTA / ".env"
+    if not arq.exists():
+        sys.exit(f"Falta o arquivo {arq} (copie o .env.exemplo e preencha).")
+    for linha in arq.read_text(encoding="utf-8").splitlines():
+        linha = linha.strip()
+        if not linha or linha.startswith("#") or "=" not in linha:
+            continue
+        k, v = linha.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+    for k in ("PG_URL", "SAFFIER_SUPABASE_SECRET", "SAFFIER_SMTP_SENHA"):
+        if not os.getenv(k):
+            sys.exit(f"Falta {k} no .env")
+
+
+TABELAS = """
+create table if not exists prospeccao.contatados (
+  cnpj        text primary key,
+  email       text,
+  slug        text,
+  status      text not null,            -- enviado | recusado
+  enviado_em  timestamptz not null default now()
+);
+create index if not exists contatados_email_idx on prospeccao.contatados (email);
+create table if not exists prospeccao.bloqueados (
+  valor       text primary key,         -- e-mail completo ou @dominio
+  criado_em   timestamptz not null default now()
+);
+"""
+
+CONSULTA = """
+select e.cnpj, e.razao_social, e.nome_fantasia, e.cnae_principal, e.cnae_descricao,
+       e.logradouro, e.numero, e.bairro, e.municipio, e.uf, e.telefone_1, e.telefone_2,
+       e.email, e.email_dominio, e.data_abertura,
+       case
+         when e.cnae_principal = any(%(c_est)s) then 'estetica'
+         when e.cnae_principal = any(%(c_res)s) then 'restaurante'
+         when e.cnae_principal = any(%(c_aca)s) then 'academia'
+       end as ramo,
+       (e.email_dominio = any(%(gratis)s)) as email_gratuito
+from prospeccao.empresas e
+where e.uf = %(uf)s
+  and e.municipio = %(municipio)s
+  and e.cnae_principal = any(%(cnaes)s)
+  and e.email is not null
+  and not e.contato_terceiro
+  and not e.mei
+  and e.data_abertura < now() - interval '2 years'
+  and e.matriz_filial = 'MATRIZ'
+  and not exists (select 1 from prospeccao.contatados c where c.cnpj = e.cnpj or c.email = e.email)
+  and not exists (select 1 from prospeccao.bloqueados b
+                  where b.valor = e.email or b.valor = '@' || e.email_dominio)
+order by random()
+limit %(limite)s
+"""
+
+
+def buscar_leads(pg, ramos: list[str], uf: str, municipio: str, limite: int) -> Path:
+    cnaes = [c for r in ramos for c in CNAES[r]]
+    cur = pg.execute(CONSULTA, {
+        "c_est": CNAES["estetica"], "c_res": CNAES["restaurante"], "c_aca": CNAES["academia"],
+        "gratis": EMAILS_GRATUITOS, "uf": uf, "municipio": municipio, "cnaes": cnaes, "limite": limite,
+    })
+    colunas = [d.name for d in cur.description]
+    linhas = cur.fetchall()
+    SAIDA.mkdir(exist_ok=True)
+    arq = SAIDA / f"leads_{datetime.now():%Y%m%d}.csv"
+    with open(arq, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(colunas)
+        for l in linhas:
+            w.writerow(["t" if v is True else "f" if v is False else ("" if v is None else v) for v in l])
+    log.info("%d leads novos selecionados (%s, %s)", len(linhas), municipio, uf)
+    return arq
+
+
+def sincronizar_bloqueados(pg):
+    arq = PASTA / "nao_enviar.txt"
+    if not arq.exists():
+        return
+    valores = {l.strip().lower() for l in arq.read_text(encoding="utf-8").splitlines()
+               if l.strip() and not l.startswith("#")}
+    for v in valores:
+        pg.execute("insert into prospeccao.bloqueados (valor) values (%s) on conflict do nothing", (v,))
+    if valores:
+        log.info("%d bloqueios sincronizados de nao_enviar.txt", len(valores))
+
+
+def gravar_contatados(pg):
+    """Copia o registro local do enviar.py (saida/enviados.csv) para o banco."""
+    reg = SAIDA / "enviados.csv"
+    if not reg.exists():
+        return 0
+    n = 0
+    with open(reg, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            slug = r.get("url", "").rstrip("/").rsplit("/", 1)[-1]
+            pg.execute("""
+                insert into prospeccao.contatados (cnpj, email, slug, status, enviado_em)
+                values (%s, %s, %s, %s, %s)
+                on conflict (cnpj) do update set status = excluded.status, email = excluded.email
+            """, (r["cnpj"], r["email"], slug, r["status"], r["data"]))
+            n += 1
+    return n
+
+
+def rodar(cmd: list[str]) -> int:
+    log.info("$ %s", " ".join(cmd))
+    p = subprocess.run(cmd, cwd=PASTA, capture_output=True, text=True)
+    for linha in (p.stdout + p.stderr).splitlines():
+        log.info("  %s", linha)
+    return p.returncode
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ensaio", action="store_true", help="publica as prévias mas não envia e-mail")
+    ap.add_argument("--qualquer-hora", action="store_true")
+    a = ap.parse_args()
+
+    LOGS.mkdir(exist_ok=True)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
+                        handlers=[logging.FileHandler(LOGS / "rodar_dia.log", encoding="utf-8"),
+                                  logging.StreamHandler()])
+    carregar_env()
+    sys.path.insert(0, str(PASTA))
+    import config
+    import psycopg
+
+    ramos = [r.strip() for r in os.getenv("RAMOS", "estetica,restaurante,academia").split(",") if r.strip()]
+    uf = os.getenv("UF", "RJ")
+    municipio = os.getenv("MUNICIPIO", "RIO DE JANEIRO")
+    lote = int(os.getenv("LOTE_DIA", str(config.LIMITE_POR_DIA)))
+
+    with psycopg.connect(os.environ["PG_URL"], autocommit=True) as pg:
+        pg.execute(TABELAS)
+        sincronizar_bloqueados(pg)
+        # O registro local pode ter envios de rodadas anteriores: grava antes de selecionar.
+        gravar_contatados(pg)
+        # Pega o triplo do lote: parte cai por e-mail inválido ou domínio sem servidor.
+        leads = buscar_leads(pg, ramos, uf, municipio, lote * 3)
+
+        if rodar([sys.executable, "gerar_sites.py", str(leads), "--publicar"]) != 0:
+            sys.exit("Falha ao publicar as prévias (veja o log).")
+
+        cmd = [sys.executable, "enviar.py", "--limite", str(lote)]
+        if not a.ensaio:
+            cmd.append("--enviar")
+        if a.qualquer_hora:
+            cmd.append("--qualquer-hora")
+        rodar(cmd)
+
+        n = gravar_contatados(pg)
+        log.info("Contatados registrados no banco: %d no total do registro local", n)
+
+
+if __name__ == "__main__":
+    main()

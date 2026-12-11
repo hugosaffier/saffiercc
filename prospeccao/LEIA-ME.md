@@ -1,5 +1,8 @@
 # Prospecção de sites: Saffier
 
+> **Rotina automática:** no pvmedserver, o `rodar_dia.py` faz tudo sozinho todo dia útil.
+> Instalação em `INSTALAR-PVMEDSERVER.md`. O passo a passo abaixo é para rodar à mão.
+
 Gera uma prévia de site para cada empresa da base da Receita, publica em
 `https://saffier.cc/p/<slug>` e manda um único e-mail pessoal, do hugo@saffier.cc, com o link.
 Custo por site: zero (template + dados da Receita, sem IA). Nada de subir arquivo por empresa:

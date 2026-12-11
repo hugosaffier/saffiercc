@@ -45,10 +45,15 @@ header('Cache-Control: private, max-age=60');
 echo $html;
 
 // Registra a visita depois de entregar a página.
+$ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
+$robo = (bool)preg_match('/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview|curl|wget|python|headless/i', $ua);
 if (function_exists('fastcgi_finish_request')) {
     fastcgi_finish_request();
 }
-registrar_visita($slug, $cfg);
+$aberturas = registrar_visita($slug, $cfg, $robo);
+if (!$robo && $aberturas === 1) {
+    avisar_primeira_abertura($slug, $dados, $cfg);
+}
 
 
 // ------------------------------------------------------------------ funções
@@ -104,17 +109,51 @@ function buscar_previa(string $slug, array $cfg): ?array
     return $linha;
 }
 
-function registrar_visita(string $slug, array $cfg): void
+function registrar_visita(string $slug, array $cfg, bool $robo): int
 {
     $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
-    $robo = (bool)preg_match('/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview|curl|wget|python|headless/i', $ua);
     $origem = (string)($_SERVER['HTTP_REFERER'] ?? '');
-    rpc('registrar_visita', [
+    $resp = rpc('registrar_visita', [
         'p_slug'      => $slug,
         'p_robo'      => $robo,
         'p_navegador' => mb_substr($ua, 0, 300),
         'p_origem'    => mb_substr($origem, 0, 300),
     ], $cfg, 3.0);
+    // A função devolve quantas vezes pessoas já abriram (0 se ainda for a versão antiga).
+    return $resp === null ? 0 : (int)json_decode($resp);
+}
+
+/** E-mail para o Hugo na primeira vez que uma pessoa abre a prévia. */
+function avisar_primeira_abertura(string $slug, array $dados, array $cfg): void
+{
+    $para = (string)($cfg['aviso_email'] ?? '');
+    if ($para === '') {
+        return;
+    }
+    $nome = (string)($dados['nome'] ?? $slug);
+    $link = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'saffier.cc') . '/p/' . $slug;
+    $linhas = [
+        $nome . ' acabou de abrir a prévia do site.',
+        '',
+        'Prévia: ' . $link,
+    ];
+    if (!empty($dados['telefone'])) {
+        $linhas[] = 'Contato: ' . $dados['telefone'];
+    }
+    if (!empty($dados['endereco'])) {
+        $linhas[] = 'Endereço: ' . $dados['endereco'];
+    }
+    $linhas[] = 'Quando: ' . (new DateTime('now', new DateTimeZone('America/Sao_Paulo')))->format('d/m/Y H:i');
+    $linhas[] = '';
+    $linhas[] = 'Bom momento para entrar em contato.';
+
+    $assunto = mb_encode_mimeheader($nome . ' abriu a prévia do site', 'UTF-8', 'B', "\r\n");
+    $cabecalhos = implode("\r\n", [
+        'From: ' . mb_encode_mimeheader('Prévias Saffier', 'UTF-8', 'B') . ' <' . $para . '>',
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: 8bit',
+    ]);
+    @mail($para, $assunto, implode("\n", $linhas), $cabecalhos);
 }
 
 /** {{chave}} vira o valor; chaves terminadas em _html ou _url entram sem escapar. */

@@ -41,7 +41,7 @@ jobs:
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: |
           php -r '
-            $c = ["supabase_url" => getenv("SUPABASE_URL"), "supabase_key" => getenv("SUPABASE_KEY")];
+            $c = ["supabase_url" => getenv("SUPABASE_URL"), "supabase_key" => getenv("SUPABASE_KEY"), "aviso_email" => "hugo@saffier.cc"];
             file_put_contents("p/config.php", "<?php\nreturn " . var_export($c, true) . ";\n");
           '
           php -l p/config.php

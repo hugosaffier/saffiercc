@@ -5,3 +5,6 @@ p/config.php
 prospeccao/saida/
 prospeccao/*.csv
 __pycache__/
+
+prospeccao/.env
+prospeccao/logs/

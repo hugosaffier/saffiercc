@@ -15,7 +15,7 @@ supabase/              -> SQL das tabelas (rodar no SQL Editor)
 
 ## Uma vez só
 
-1. **Supabase:** cole `supabase/001_previas.sql` no SQL Editor do projeto e rode.
+1. **Supabase:** cole `supabase/001_previas.sql` e depois `supabase/002_aviso_abertura.sql` no SQL Editor e rode.
 2. **Segredos do GitHub** (Settings > Secrets and variables > Actions):
    `SUPABASE_URL`, `SUPABASE_KEY` (a `sb_publishable_...`), `SSH_HOST`, `SSH_PORT` (65002),
    `SSH_USER`, `SSH_PASSWORD` e `SSH_DIR` (ex.: `domains/saffier.cc/public_html/p/`, terminando em `/p/`).
@@ -24,7 +24,9 @@ supabase/              -> SQL das tabelas (rodar no SQL Editor)
 
 ## Dia a dia
 
-Veja `prospeccao/LEIA-ME.md`.
+- Rotina automática no pvmedserver: `prospeccao/INSTALAR-PVMEDSERVER.md`
+- Rodar à mão: `prospeccao/LEIA-ME.md`
+- Aviso de abertura: na primeira vez que uma pessoa abre a prévia, chega e-mail no hugo@saffier.cc.
 
 ## Como funciona
 
