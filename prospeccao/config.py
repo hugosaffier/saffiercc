@@ -15,8 +15,8 @@ REMETENTE_NOME = "Hugo Saffier"
 
 # Seu WhatsApp com DDI e DDD, só números (ex.: "5521999998888"). Usado no botão
 # "Quero este site" das prévias e na assinatura. Deixe "" para usar e-mail.
-HUGO_WHATSAPP = ""
-HUGO_TELEFONE_ASSINATURA = ""   # ex.: "(21) 99999-8888"
+HUGO_WHATSAPP = "5521988950800"
+HUGO_TELEFONE_ASSINATURA = "(21) 98895-0800"
 
 # Servidores da Hostinger
 SMTP_HOST = "smtp.hostinger.com"
