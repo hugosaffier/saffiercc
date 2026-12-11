@@ -226,20 +226,46 @@ def main():
     with open(FILA, newline="", encoding="utf-8") as f:
         fila = list(csv.DictReader(f))
 
-    smtp = imap = None
+    # A Hostinger derruba conexões paradas em menos de 1 minuto, e entre um e-mail e outro
+    # esperamos 1 a 3 minutos: por isso cada e-mail abre a sua própria conexão SMTP.
+    senha = ctx = None
+    imap = None
     sent_box = None
-    if a.enviar:
-        senha = os.getenv("SAFFIER_SMTP_SENHA") or getpass.getpass(f"Senha de {config.REMETENTE_EMAIL}: ")
-        ctx = ssl.create_default_context()
-        smtp = smtplib.SMTP_SSL(config.SMTP_HOST, config.SMTP_PORTA, context=ctx, timeout=60)
-        smtp.login(config.REMETENTE_EMAIL, senha)
+
+    def abrir_imap():
+        nonlocal imap, sent_box
         try:
             imap = imaplib.IMAP4_SSL(config.IMAP_HOST, config.IMAP_PORTA, ssl_context=ctx)
             imap.login(config.REMETENTE_EMAIL, senha)
-            sent_box = pasta_enviados(imap)
+            sent_box = sent_box or pasta_enviados(imap)
         except Exception as e:
-            print(f"Aviso: não consegui abrir o IMAP ({e}); os e-mails saem, mas sem cópia em Enviados.")
+            print(f"Aviso: não consegui abrir o IMAP ({e}); o e-mail sai, mas sem cópia em Enviados.")
             imap = None
+
+    def copiar_para_enviados(msg):
+        nonlocal imap
+        for _ in range(2):  # se a conexão caiu na pausa, reconecta uma vez
+            if imap is None:
+                abrir_imap()
+            if imap is None:
+                return
+            try:
+                imap.append(sent_box, "\\Seen", imaplib.Time2Internaldate(time.time()), bytes(msg))
+                return
+            except Exception:
+                try:
+                    imap.logout()
+                except Exception:
+                    pass
+                imap = None
+
+    if a.enviar:
+        senha = os.getenv("SAFFIER_SMTP_SENHA") or getpass.getpass(f"Senha de {config.REMETENTE_EMAIL}: ")
+        ctx = ssl.create_default_context()
+        # Confere login antes de começar, para falhar logo se a senha estiver errada.
+        with smtplib.SMTP_SSL(config.SMTP_HOST, config.SMTP_PORTA, context=ctx, timeout=60) as s:
+            s.login(config.REMETENTE_EMAIL, senha)
+        abrir_imap()
     else:
         RASCUNHOS.mkdir(parents=True, exist_ok=True)
         vagas = a.limite or len(fila)
@@ -275,9 +301,10 @@ def main():
             continue
 
         try:
-            smtp.send_message(msg)
-            if imap:
-                imap.append(sent_box, "\\Seen", imaplib.Time2Internaldate(time.time()), bytes(msg))
+            with smtplib.SMTP_SSL(config.SMTP_HOST, config.SMTP_PORTA, context=ctx, timeout=60) as smtp:
+                smtp.login(config.REMETENTE_EMAIL, senha)
+                smtp.send_message(msg)
+            copiar_para_enviados(msg)
             registrar({"data": datetime.now().isoformat(timespec="seconds"), "cnpj": lead["cnpj"],
                        "email": email, "nome": lead["nome"], "url": lead["url"], "status": "enviado"})
             feitos += 1
@@ -287,7 +314,7 @@ def main():
             registrar({"data": datetime.now().isoformat(timespec="seconds"), "cnpj": lead["cnpj"],
                        "email": email, "nome": lead["nome"], "url": lead["url"], "status": "recusado"})
             print(f"  recusado: {email}")
-        except smtplib.SMTPException as e:
+        except (smtplib.SMTPException, OSError) as e:
             erros_seguidos += 1
             print(f"  erro do servidor ({e}); tentativa {erros_seguidos}/3")
             if erros_seguidos >= 3:
@@ -296,10 +323,11 @@ def main():
         if feitos < vagas:
             time.sleep(random.uniform(config.PAUSA_MIN_SEG, config.PAUSA_MAX_SEG))
 
-    if smtp:
-        smtp.quit()
     if imap:
-        imap.logout()
+        try:
+            imap.logout()
+        except Exception:
+            pass
     if a.enviar:
         print(f"Pronto: {feitos} e-mails enviados. Registro em {REGISTRO}")
     else:
