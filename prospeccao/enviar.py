@@ -52,36 +52,39 @@ except ImportError:
     dns = None
 
 # ------------------------------------------------------------------ textos
-ASSINATURA = "Abraço,\nHugo\nSaffier | saffier.cc{tel}"
+ASSINATURA = "Abraço,\nHugo, saffier.cc"
+
+# Linha de preço: só para MEI (para empresas maiores, R$ 490 ancoraria barato demais).
+PRECO_MEI = "Para MEI, o site completo sai a partir de R$ 490."
 
 SEM_SITE = """Oi, tudo bem?
 
-Meu nome é Hugo e eu tenho um estúdio de sites aqui no Rio, a Saffier. Procurei {nome} na internet e não achei um site de vocês, então montei um modelo com o nome, os serviços e o endereço, só para mostrar como poderia ficar:
+Sou o Hugo, da Saffier, um estúdio de sites aqui no Rio. Não encontrei um site de {nome}, então montei um modelo com o nome, os serviços e o endereço de vocês:
 
 {url}
 
-Os textos são sugestões. Se você gostar, a gente ajusta junto, coloca as fotos de vocês e põe no ar.
+Não precisa pagar nada para ver. Se gostar, é só responder este e-mail ou me chamar no WhatsApp {whats} que a gente ajusta com as fotos de vocês e coloca no ar em poucos dias.{preco}
 
-Se não for o momento, tudo bem. Este é o único e-mail que vou te mandar.
+Se não for o momento, sem problema. Este é o único e-mail que vou mandar.
 
 {assinatura}
 """
 
 COM_SITE = """Oi, tudo bem?
 
-Meu nome é Hugo e eu tenho um estúdio de sites aqui no Rio, a Saffier. Montei uma versão nova do site de vocês, pensada para abrir bem no celular e levar o cliente direto para o contato. É só para mostrar uma ideia:
+Sou o Hugo, da Saffier, um estúdio de sites aqui no Rio. Montei uma versão nova da página de {nome}, pensada para abrir bem no celular e levar o cliente direto para o WhatsApp de vocês:
 
 {url}
 
-Os textos são sugestões. Se você gostar, a gente aproveita o que já existe no site de vocês e ajusta junto.
+É só uma ideia, sem compromisso. Se fizer sentido, me responde aqui ou me chama no WhatsApp {whats}.{preco}
 
-Se não for o momento, tudo bem. Este é o único e-mail que vou te mandar.
+Se não for o momento, sem problema. Este é o único e-mail que vou mandar.
 
 {assinatura}
 """
 
-ASSUNTO_SEM_SITE = "Fiz um site para {nome}"
-ASSUNTO_COM_SITE = "Uma ideia de site para {nome}"
+ASSUNTO_SEM_SITE = "Site para {nome}"
+ASSUNTO_COM_SITE = "Uma ideia para o site de {nome}"
 
 
 # ------------------------------------------------------------------ apoio
@@ -134,10 +137,13 @@ def horario_comercial() -> bool:
 
 
 def montar_email(lead: dict) -> EmailMessage:
-    tel = f"\n{config.HUGO_TELEFONE_ASSINATURA}" if config.HUGO_TELEFONE_ASSINATURA else ""
-    sem_site = str(lead.get("email_gratuito", "")).lower() in ("t", "true", "1", "sim")
+    sim = ("t", "true", "1", "sim")
+    sem_site = str(lead.get("email_gratuito", "")).lower() in sim
+    eh_mei = str(lead.get("mei", "")).lower() in sim
+    whats = config.HUGO_TELEFONE_ASSINATURA or "(21) 98895-0800"
     corpo = (SEM_SITE if sem_site else COM_SITE).format(
-        nome=lead["nome"], url=lead["url"], assinatura=ASSINATURA.format(tel=tel))
+        nome=lead["nome"], url=lead["url"], whats=whats,
+        preco=(" " + PRECO_MEI) if eh_mei else "", assinatura=ASSINATURA)
     assunto = (ASSUNTO_SEM_SITE if sem_site else ASSUNTO_COM_SITE).format(nome=lead["nome"])
 
     msg = EmailMessage()

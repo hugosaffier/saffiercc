@@ -382,6 +382,7 @@ def main():
             "nome": nome, "ramo": ramo, "bairro": dados["bairro"],
             "email_gratuito": lead.get("email_gratuito", ""),
             "email_dominio": lead.get("email_dominio", ""),
+            "mei": lead.get("mei", ""),
             "url": f"{config.BASE_URL}{slug}",
         })
 
@@ -403,7 +404,7 @@ def main():
                  prefer="resolution=merge-duplicates,return=minimal")
 
     with open(SAIDA / "fila_envio.csv", "w", newline="", encoding="utf-8") as f:
-        campos = ["cnpj", "email", "nome", "ramo", "bairro", "email_gratuito", "email_dominio", "url"]
+        campos = ["cnpj", "email", "nome", "ramo", "bairro", "email_gratuito", "email_dominio", "mei", "url"]
         w = csv.DictWriter(f, fieldnames=campos)
         w.writeheader()
         w.writerows(fila)

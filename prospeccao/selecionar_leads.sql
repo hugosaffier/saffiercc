@@ -19,6 +19,7 @@ SELECT
   e.email,
   e.email_dominio,
   e.data_abertura,
+  e.mei,
   CASE
     WHEN e.cnae_principal IN ('9602501','9602502') THEN 'estetica'
     WHEN e.cnae_principal IN ('5611201','5611203','5611204','5611205') THEN 'restaurante'

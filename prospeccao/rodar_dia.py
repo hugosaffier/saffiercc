@@ -79,7 +79,7 @@ create table if not exists prospeccao.bloqueados (
 CONSULTA = """
 select e.cnpj, e.razao_social, e.nome_fantasia, e.cnae_principal, e.cnae_descricao,
        e.logradouro, e.numero, e.bairro, e.municipio, e.uf, e.telefone_1, e.telefone_2,
-       e.email, e.email_dominio, e.data_abertura,
+       e.email, e.email_dominio, e.data_abertura, e.mei,
        case
          when e.cnae_principal = any(%(c_est)s) then 'estetica'
          when e.cnae_principal = any(%(c_res)s) then 'restaurante'
