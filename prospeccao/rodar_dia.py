@@ -41,7 +41,10 @@ CNAES = {
     "estetica": ["9602501", "9602502"],
     "restaurante": ["5611201", "5611203", "5611204", "5611205"],
     "academia": ["9313100"],
+    # contabilidade, consultoria contábil, consultoria empresarial, engenharia, arquitetura, seguros
+    "servicos": ["6920601", "6920602", "7020400", "7112000", "7111100", "6622300"],
 }
+CONTABILIDADE = ["6920601", "6920602"]
 EMAILS_GRATUITOS = ["gmail.com", "hotmail.com", "outlook.com", "yahoo.com", "yahoo.com.br", "live.com",
                     "bol.com.br", "uol.com.br", "terra.com.br", "ig.com.br", "icloud.com", "msn.com",
                     "globo.com", "oi.com.br"]
@@ -85,6 +88,7 @@ select e.cnpj, e.razao_social, e.nome_fantasia, e.cnae_principal, e.cnae_descric
          when e.cnae_principal = any(%(c_est)s) then 'estetica'
          when e.cnae_principal = any(%(c_res)s) then 'restaurante'
          when e.cnae_principal = any(%(c_aca)s) then 'academia'
+         when e.cnae_principal = any(%(c_ser)s) then 'servicos'
        end as ramo,
        (e.email_dominio = any(%(gratis)s)) as email_gratuito
 from prospeccao.empresas e
@@ -92,7 +96,9 @@ where e.uf = %(uf)s
   and e.municipio = %(municipio)s
   and e.cnae_principal = any(%(cnaes)s)
   and e.email is not null
-  and not e.contato_terceiro
+  -- contato de terceiro fica de fora, exceto e-mail "de escritório contábil" quando a empresa É de contabilidade
+  and (not e.contato_terceiro
+       or (e.cnae_principal = any(%(c_cont)s) and e.motivo_contato_terceiro = 'E-mail de escritório'))
   and (%(incluir_mei)s or not e.mei)
   and e.data_abertura < now() - interval '2 years'
   and e.matriz_filial = 'MATRIZ'
@@ -108,6 +114,7 @@ def buscar_leads(pg, ramos: list[str], uf: str, municipio: str, limite: int, inc
     cnaes = [c for r in ramos for c in CNAES[r]]
     cur = pg.execute(CONSULTA, {
         "c_est": CNAES["estetica"], "c_res": CNAES["restaurante"], "c_aca": CNAES["academia"],
+        "c_ser": CNAES["servicos"], "c_cont": CONTABILIDADE,
         "gratis": EMAILS_GRATUITOS, "uf": uf, "municipio": municipio, "cnaes": cnaes, "limite": limite,
         "incluir_mei": incluir_mei,
     })
@@ -237,7 +244,7 @@ def main():
     import config
     import psycopg
 
-    ramos = [r.strip() for r in os.getenv("RAMOS", "estetica,restaurante,academia").split(",") if r.strip()]
+    ramos = [r.strip() for r in os.getenv("RAMOS", "estetica,restaurante,academia,servicos").split(",") if r.strip()]
     uf = os.getenv("UF", "RJ")
     municipio = os.getenv("MUNICIPIO", "RIO DE JANEIRO")
     lote = a.lote or int(os.getenv("LOTE_DIA", str(config.LIMITE_POR_DIA)))

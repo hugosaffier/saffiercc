@@ -70,17 +70,148 @@ TITULOS = {
                  "Comece hoje. A gente acompanha."],
 }
 
+TITULOS["sushi"] = ["Sushi fresco {em_bairro}.", "Peça agora, chega rapidinho.", "Combinados feitos na hora."]
+TITULOS["servicos"] = ["(definido por CNAE)"]
+
 INTRO = {
     "estetica": "Atendimento com hora marcada, produtos de qualidade e uma equipe que escuta o que você quer antes de começar.",
     "restaurante": "Cozinha caprichada, preço justo e aquele atendimento de quem conhece os clientes pelo nome.",
     "academia": "Equipamentos para todo nível, professores no salão e um plano que cabe na sua rotina.",
 }
 
+INTRO_SUSHI = "Peixe selecionado, arroz no ponto e combinados montados na hora. Peça pelo WhatsApp ou venha comer aqui."
+
 SOBRE = {
     "estetica": "{nome} atende {em_bairro} desde {ano}. Cada cliente sai daqui com o resultado combinado, sem pressa e sem surpresa.",
     "restaurante": "{nome} está {em_bairro} desde {ano}. A receita é simples: ingrediente bom, cozinha limpa e gente que gosta de receber.",
     "academia": "{nome} treina gente {em_bairro} desde {ano}. Aqui ninguém fica perdido: a equipe monta seu treino e acompanha a evolução.",
 }
+
+# ---------- Sushi / japonês: mesmo CNAE de restaurante, identificado pelo nome fantasia
+SUSHI_RE = re.compile(r"sushi|temaki|japon|oriental|nikkei|sashimi|poke|yakisoba|niguiri|uramaki|hossomaki", re.I)
+SERVICOS_SUSHI = ["Combinados", "Temakis", "Hot rolls", "Sashimis e niguiris", "Pratos quentes", "Delivery"]
+
+# ---------- Serviços profissionais (template "servicos"): conteúdo por CNAE
+# servicos = (nome, descrição curta). Textos são sugestões genéricas, sem prometer resultado.
+PROFISSOES = {
+    "6920601": {
+        "rotulo": "Contabilidade", "fotos": "contabilidade",
+        "titulos": ["Contabilidade sem complicação para a sua empresa.",
+                    "Sua empresa em dia, sem dor de cabeça.",
+                    "Contabilidade próxima, que responde rápido."],
+        "intro": "Cuidamos da contabilidade, dos impostos e da folha para você focar no que faz a sua empresa crescer.",
+        "servicos_titulo": "Tudo o que a sua empresa precisa em um só lugar.",
+        "servicos_lead": "Do MEI à empresa com funcionários, a gente cuida da rotina contábil e fiscal.",
+        "servicos": [("Abertura de empresa", "Do CNPJ ao alvará, com o enquadramento certo desde o início."),
+                     ("Contabilidade mensal", "Balancetes, livros e demonstrativos em dia, sem correria no fim do mês."),
+                     ("Impostos e obrigações", "Apuração, guias e entregas no prazo para evitar multa."),
+                     ("Folha de pagamento", "Admissões, férias, rescisões e encargos calculados corretamente."),
+                     ("MEI e Simples Nacional", "Orientação para crescer no regime certo, sem pagar imposto a mais."),
+                     ("Imposto de Renda", "Declaração de pessoa física para sócios e clientes.")],
+        "faq": [("Atendem empresas de qualquer porte?", "Sim. A gente atende desde MEI até empresas com equipe e faturamento maior. A proposta é feita de acordo com a sua realidade."),
+                ("Posso trocar de contador no meio do ano?", "Pode. A transição é organizada junto com o contador anterior, sem parar a rotina da empresa."),
+                ("Como é o atendimento no dia a dia?", "Por WhatsApp, e-mail e reuniões quando precisar. Você fala direto com a equipe que cuida da sua empresa.")],
+        "sobre": "{nome} atende empresas {em_bairro} desde {ano}. A ideia é simples: contabilidade organizada, prazos cumpridos e um contato que responde quando você precisa.",
+    },
+    "6920602": {
+        "rotulo": "Consultoria contábil e tributária", "fotos": "contabilidade",
+        "titulos": ["Pague o imposto certo, nem um real a mais.",
+                    "Decisões tributárias com segurança.",
+                    "Consultoria tributária para empresas que querem crescer."],
+        "intro": "Análise tributária, auditoria e consultoria para a sua empresa reduzir riscos e tomar decisões com números confiáveis.",
+        "servicos_titulo": "Consultoria para decidir com segurança.",
+        "servicos_lead": "Olhamos os números da sua empresa com cuidado para encontrar riscos e oportunidades.",
+        "servicos": [("Planejamento tributário", "Comparação entre regimes para escolher o mais vantajoso."),
+                     ("Revisão de impostos", "Conferência do que foi pago para identificar erros e excessos."),
+                     ("Auditoria contábil", "Verificação independente das demonstrações da empresa."),
+                     ("Recuperação de créditos", "Levantamento de valores que podem ser recuperados."),
+                     ("Consultoria fiscal", "Orientação nas dúvidas do dia a dia sobre tributos."),
+                     ("Relatórios gerenciais", "Números claros para apoiar as decisões da diretoria.")],
+        "faq": [("Para que tipo de empresa faz sentido?", "Para empresas que querem revisar o regime tributário, entender os custos com impostos ou passar por auditoria."),
+                ("Vocês substituem o meu contador?", "Não necessariamente. A consultoria pode trabalhar junto com a contabilidade que a empresa já tem."),
+                ("Como começa o trabalho?", "Com uma conversa para entender a empresa. Depois enviamos uma proposta com escopo, prazo e valor.")],
+        "sobre": "{nome} atua {em_bairro} desde {ano}, ajudando empresas a entender e organizar a parte tributária com clareza.",
+    },
+    "7020400": {
+        "rotulo": "Consultoria empresarial", "fotos": "consultoria",
+        "titulos": ["Sua empresa mais organizada e lucrativa.",
+                    "Gestão clara para crescer com segurança.",
+                    "Consultoria prática, do diagnóstico ao resultado."],
+        "intro": "Ajudamos empresas a organizar processos, finanças e equipe, com um plano de ação que cabe na rotina.",
+        "servicos_titulo": "Onde a gente pode ajudar.",
+        "servicos_lead": "Cada empresa tem um ponto de partida. O trabalho começa entendendo o seu.",
+        "servicos": [("Diagnóstico da empresa", "Um retrato claro de onde a empresa está e do que trava o crescimento."),
+                     ("Processos", "Rotinas mais simples, com menos retrabalho e mais controle."),
+                     ("Gestão financeira", "Fluxo de caixa, custos e preços organizados."),
+                     ("Planejamento estratégico", "Metas e prioridades definidas para os próximos meses."),
+                     ("Gestão de pessoas", "Papéis claros, indicadores e acompanhamento da equipe."),
+                     ("Acompanhamento", "Reuniões periódicas para ajustar o plano e medir o avanço.")],
+        "faq": [("Quanto tempo dura uma consultoria?", "Depende do objetivo. Há projetos pontuais de poucas semanas e acompanhamentos mensais."),
+                ("Atendem empresas pequenas?", "Sim. O trabalho é ajustado ao tamanho e ao momento da empresa."),
+                ("Como é a primeira conversa?", "Sem compromisso. Você conta o desafio e a gente explica como pode ajudar.")],
+        "sobre": "{nome} trabalha com empresas {em_bairro} desde {ano}, sempre com foco em soluções práticas e acompanhamento de perto.",
+    },
+    "7112000": {
+        "rotulo": "Engenharia", "fotos": "projetos",
+        "titulos": ["Projetos e laudos com responsabilidade técnica.",
+                    "Engenharia para tirar sua obra do papel.",
+                    "Do projeto à regularização, com segurança."],
+        "intro": "Projetos, laudos e acompanhamento técnico para obras, reformas e regularizações.",
+        "servicos_titulo": "Serviços de engenharia.",
+        "servicos_lead": "Soluções técnicas para residências, comércios e empresas.",
+        "servicos": [("Projetos", "Projetos técnicos desenvolvidos de acordo com as normas."),
+                     ("Laudos técnicos", "Avaliações e vistorias com documentação completa."),
+                     ("Regularização", "Apoio na legalização de imóveis e obras junto aos órgãos."),
+                     ("Acompanhamento de obra", "Visitas técnicas para garantir a execução correta."),
+                     ("Orçamentos", "Levantamento de custos e quantitativos para planejar a obra."),
+                     ("Documentação técnica", "Emissão da documentação de responsabilidade técnica.")],
+        "faq": [("Atendem obras pequenas e reformas?", "Sim. Atendemos desde reformas residenciais até projetos maiores."),
+                ("Fazem visita antes do orçamento?", "Quando necessário, sim. Combinamos a visita na primeira conversa."),
+                ("Quanto tempo leva um laudo?", "Depende do tipo de laudo e do imóvel. O prazo é informado na proposta.")],
+        "sobre": "{nome} atua {em_bairro} desde {ano}, com projetos e serviços técnicos feitos com cuidado e responsabilidade.",
+    },
+    "7111100": {
+        "rotulo": "Arquitetura", "fotos": "projetos",
+        "titulos": ["Espaços pensados para o jeito que você vive.",
+                    "Arquitetura que une beleza e funcionalidade.",
+                    "Do primeiro esboço à obra pronta."],
+        "intro": "Projetos de arquitetura e interiores para casas, apartamentos e espaços comerciais.",
+        "servicos_titulo": "Como podemos ajudar no seu projeto.",
+        "servicos_lead": "Cada projeto começa ouvindo como você usa o espaço.",
+        "servicos": [("Projeto arquitetônico", "Projetos residenciais e comerciais completos."),
+                     ("Interiores", "Ambientes funcionais, bonitos e com a sua cara."),
+                     ("Reformas", "Planejamento da reforma para evitar surpresas na obra."),
+                     ("Visualização 3D", "Veja o resultado antes de começar a obra."),
+                     ("Regularização", "Apoio na documentação e na aprovação do projeto."),
+                     ("Acompanhamento de obra", "Visitas para garantir que o projeto saia como planejado.")],
+        "faq": [("Fazem projetos de apartamento?", "Sim. Atendemos apartamentos, casas e espaços comerciais."),
+                ("Consigo ver o projeto antes da obra?", "Sim. As imagens em 3D ajudam a decidir com segurança."),
+                ("Como funciona o orçamento?", "Depois de uma conversa inicial, enviamos uma proposta com etapas e valores.")],
+        "sobre": "{nome} cria projetos {em_bairro} desde {ano}, sempre partindo das necessidades de quem vai usar o espaço.",
+    },
+    "6622300": {
+        "rotulo": "Corretora de seguros", "fotos": "seguros",
+        "titulos": ["Proteção certa para o que importa para você.",
+                    "Seguro bem feito, com atendimento de verdade.",
+                    "Compare e contrate o seguro ideal com quem entende."],
+        "intro": "Cotamos com várias seguradoras para encontrar a melhor proteção para você, sua família e sua empresa.",
+        "servicos_titulo": "Seguros para cada momento.",
+        "servicos_lead": "A gente compara opções e explica cada detalhe antes de você decidir.",
+        "servicos": [("Seguro auto", "Cobertura para o seu carro com assistência 24 horas."),
+                     ("Seguro residencial", "Proteção para a casa e o que está dentro dela."),
+                     ("Seguro empresarial", "Coberturas para o patrimônio e a operação da empresa."),
+                     ("Seguro de vida", "Tranquilidade para quem depende de você."),
+                     ("Planos de saúde", "Opções individuais, familiares e empresariais."),
+                     ("Ajuda no sinistro", "Acompanhamento quando você mais precisa.")],
+        "faq": [("Vocês trabalham com quais seguradoras?", "Com várias. Assim conseguimos comparar preço e cobertura para o seu caso."),
+                ("A cotação tem custo?", "Não. Você recebe as opções e decide com calma."),
+                ("E se eu precisar acionar o seguro?", "A gente acompanha o processo junto com você, do início ao fim.")],
+        "sobre": "{nome} atende {em_bairro} desde {ano}, ajudando famílias e empresas a escolher a proteção certa.",
+    },
+}
+ICONE_SERVICO = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                 'stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>')
+
 
 # Fotos gratuitas do Unsplash (licença Unsplash: uso comercial livre, sem custo).
 # hero = foto principal (uma é sorteada por empresa); fotos = galeria.
@@ -110,6 +241,28 @@ FOTOS = {
         "fotos": ["1576678927484-cc907957088c", "1771586791190-97ed536c54af", "1757924284732-4189190321cf", "1534438327276-14e5300c3a48"],
     },
 }
+FOTOS.update({
+    "sushi": {
+        "hero": ["1553621042-f6e147245754", "1563612116625-3012372fccce", "1579584425555-c3ce17fd4351"],
+        "fotos": ["1761314025679-1bc4e2f6f7fe", "1770164520620-a5612325635b", "1761314026068-f07ec1ce6e2b", "1579871494447-9811cf80d66c"],
+    },
+    "contabilidade": {
+        "hero": ["1713946598391-ebf4255cdd64", "1713947503588-8ff8196dc4a3", "1664382951020-41874ae61a44"],
+        "fotos": ["1683884361203-69b7f969e9ff", "1758518731706-be5d5230e5a5", "1517048676732-d65bc937f952", "1713461983836-de0a45009424"],
+    },
+    "consultoria": {
+        "hero": ["1557804506-669a67965ba0", "1573164574572-cb89e39749b4", "1630487656049-6db93a53a7e9"],
+        "fotos": ["1758518731706-be5d5230e5a5", "1517048676732-d65bc937f952", "1577415124269-fc1140a69e91", "1573167507387-6b4b98cb7c13"],
+    },
+    "projetos": {
+        "hero": ["1503387762-592deb58ef4e", "1503387837-b154d5074bd2", "1603901622056-0a5bee231395"],
+        "fotos": ["1762146828422-50a8bd416d3c", "1542621334-a254cf47733d", "1721244654392-9c912a6eb236", "1630487656049-6db93a53a7e9"],
+    },
+    "seguros": {
+        "hero": ["1756982477661-107a1c72c8fd", "1597524678053-5e6fef52d8a3", "1648221350871-e3ae3c8d0f58"],
+        "fotos": ["1758227365187-016878604d94", "1597524678053-5e6fef52d8a3", "1756982477661-107a1c72c8fd", "1577415124269-fc1140a69e91"],
+    },
+})
 GRUPO_FOTOS = {"5611201": "restaurante", "5611203": "lanchonete", "5611204": "bar", "5611205": "bar",
                "9602501": "salao", "9602502": "estetica", "9313100": "academia"}
 
@@ -123,7 +276,11 @@ ICONE_FONE = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
 
 # Duas ou três variações de cor por ramo, escolhidas pelo CNPJ (sempre a mesma para a mesma empresa)
+SOBRE_SUSHI = "{nome} serve {em_bairro} desde {ano}. Tudo é preparado na hora, para chegar na sua mesa ou na sua casa do jeito certo."
+
 CORES = {
+    "sushi": [("#D7263D", "#0E0D0C"), ("#C1121F", "#0E0D0C"), ("#E4572E", "#0E0D0C")],
+    "servicos": [("#1F7A6B", "#12324A"), ("#2F6FB0", "#12324A"), ("#B5762E", "#12324A")],
     "estetica": [("#5B2333", "#B88A5A"), ("#2F3E46", "#B5838D"), ("#4A3352", "#C29B6C")],
     "restaurante": [("#B5452B", "#4D5B3A"), ("#8C2F39", "#3F5A4C"), ("#A4532A", "#2F4858")],
     "academia": [("#F97316", "#0F1115"), ("#EAB308", "#0F1115"), ("#84CC16", "#0F1115")],
@@ -147,6 +304,9 @@ ACENTOS = {
     "sebastiao": "Sebastião", "vitoria": "Vitória", "lucio": "Lúcio", "nossa": "Nossa",
     "senhora": "Senhora", "pinheiro": "Pinheiro", "barao": "Barão", "visconde": "Visconde",
     "maua": "Mauá", "catete": "Catete", "fatima": "Fátima", "olimpica": "Olímpica",
+    "contabil": "Contábil", "contabeis": "Contábeis", "solucoes": "Soluções", "servicos": "Serviços",
+    "gestao": "Gestão", "tributaria": "Tributária", "construcao": "Construção", "japao": "Japão",
+    "seguranca": "Segurança", "previdencia": "Previdência", "solida": "Sólida",
 }
 
 # Preposição certa para o bairro ("na Tijuca", "no Centro", "em Botafogo")
@@ -260,13 +420,24 @@ def barra_previa(nome: str, slug: str) -> str:
     )
 
 
+def ramo_efetivo(cnae: str, nome: str, ramo_sql: str) -> str:
+    """Template a usar: sushi pelo nome, serviços pelo CNAE, senão o ramo da consulta."""
+    if cnae in PROFISSOES:
+        return "servicos"
+    if cnae in SERVICOS:
+        if ramo_sql == "restaurante" and SUSHI_RE.search(nome):
+            return "sushi"
+        return ramo_sql if ramo_sql in ("estetica", "restaurante", "academia") else ""
+    return ""
+
+
 def montar(lead: dict, slug: str) -> dict | None:
-    ramo = lead.get("ramo")
     cnae = (lead.get("cnae_principal") or "").strip()
-    if ramo not in TITULOS or cnae not in SERVICOS:
-        return None
     nome = nome_empresa(lead.get("nome_fantasia", ""), lead.get("razao_social", ""))
     if not nome:
+        return None
+    ramo = ramo_efetivo(cnae, nome, lead.get("ramo") or "")
+    if not ramo:
         return None
     cnpj = lead.get("cnpj", "")
     bairro = titulo(lead.get("bairro") or "") or ""
@@ -277,27 +448,42 @@ def montar(lead: dict, slug: str) -> dict | None:
     end_completo = ", ".join(x for x in [endereco, bairro, "Rio de Janeiro - RJ"] if x)
     cor_a, cor_b = escolha(CORES[ramo], cnpj)
 
-    servicos_html = "\n".join(f"<li>{html.escape(s)}</li>" for s in SERVICOS[cnae])
+    prof = PROFISSOES.get(cnae) if ramo == "servicos" else None
+    if prof:
+        servicos_html = "\n".join(
+            f'<li><span class="ico">{ICONE_SERVICO}</span><h3>{html.escape(n)}</h3><p>{html.escape(d)}</p></li>'
+            for n, d in prof["servicos"])
+        faq_html = "\n".join(f"<details><summary>{html.escape(q)}</summary><p>{html.escape(r)}</p></details>"
+                             for q, r in prof["faq"])
+    else:
+        lista = SERVICOS_SUSHI if ramo == "sushi" else SERVICOS[cnae]
+        servicos_html = "\n".join(f"<li>{html.escape(s)}</li>" for s in lista)
+        faq_html = ""
     if fone_href:
         icone = ICONE_WHATS if "wa.me" in fone_href else ICONE_FONE
         href = fone_href
-        rotulo = fone_rotulo
+        rotulo = "Pedir pelo WhatsApp" if (ramo == "sushi" and "wa.me" in fone_href) else fone_rotulo
     else:
         icone, href, rotulo = "", f"mailto:{lead.get('email','')}", "Mandar um e-mail"
     cta_html = f'<a class="btn btn-cheio" href="{html.escape(href)}">{icone}{rotulo}</a>'
     flutua_html = (f'<a class="flutua" href="{html.escape(href)}" aria-label="{rotulo}">{icone}</a>'
                    if fone_href else "")
 
-    grupo = FOTOS[GRUPO_FOTOS[cnae]]
+    grupo = FOTOS[prof["fotos"] if prof else ("sushi" if ramo == "sushi" else GRUPO_FOTOS[cnae])]
     hero = escolha(grupo["hero"], cnpj, "h")
     giro = int(hashlib.md5((cnpj + "g").encode()).hexdigest(), 16) % len(grupo["fotos"])
     fotos = grupo["fotos"][giro:] + grupo["fotos"][:giro]
 
     return {
         "nome": nome,
-        "titulo": escolha(TITULOS[ramo], cnpj, "t").format(em_bairro=em_bairro(bairro), ano=ano),
-        "intro": INTRO[ramo],
-        "sobre": SOBRE[ramo].format(nome=nome, em_bairro=em_bairro(bairro), ano=ano),
+        "titulo": escolha(prof["titulos"] if prof else TITULOS[ramo], cnpj, "t").format(em_bairro=em_bairro(bairro), ano=ano),
+        "intro": prof["intro"] if prof else (INTRO_SUSHI if ramo == "sushi" else INTRO[ramo]),
+        "sobre": (prof["sobre"] if prof else (SOBRE_SUSHI if ramo == "sushi" else SOBRE[ramo])).format(
+            nome=nome, em_bairro=em_bairro(bairro), ano=ano),
+        "rotulo": prof["rotulo"] if prof else "",
+        "servicos_titulo": prof["servicos_titulo"] if prof else "",
+        "servicos_lead": prof["servicos_lead"] if prof else "",
+        "faq_html": faq_html,
         "bairro": bairro_txt,
         "ano": ano,
         "endereco": end_completo,
@@ -368,7 +554,7 @@ def main():
     with open(a.csv, newline="", encoding="utf-8-sig") as f:
         for lead in csv.DictReader(f):
             nome = nome_empresa(lead.get("nome_fantasia", ""), lead.get("razao_social", ""))
-            if not nome or lead.get("ramo") not in TITULOS or (lead.get("cnae_principal") or "").strip() not in SERVICOS:
+            if not nome or not ramo_efetivo((lead.get("cnae_principal") or "").strip(), nome, lead.get("ramo") or ""):
                 continue
             base = slugify(f"{nome} {lead.get('bairro') or ''}") or slugify(nome)
             leads.append((lead, nome, base))
