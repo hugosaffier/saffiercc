@@ -115,7 +115,7 @@ PROFISSOES = {
     },
     "6920602": {
         "rotulo": "Consultoria contábil e tributária", "fotos": "contabilidade",
-        "titulos": ["Pague o imposto certo, nem um real a mais.",
+        "titulos": ["Impostos planejados, sem pagar a mais.",
                     "Decisões tributárias com segurança.",
                     "Consultoria tributária para empresas que querem crescer."],
         "intro": "Análise tributária, auditoria e consultoria para a sua empresa reduzir riscos e tomar decisões com números confiáveis.",
@@ -503,6 +503,8 @@ def montar(lead: dict, slug: str) -> dict | None:
         "cor_a": cor_a,
         "cor_b": cor_b,
         "ramo": ramo,
+        # contabilidade tem modelo próprio (p/templates/contabilidade.html); o ramo continua "servicos" nas métricas
+        "template": "contabilidade" if cnae in ("6920601", "6920602") else ramo,
     }
 
 
@@ -578,7 +580,8 @@ def main():
             continue
         usados.add(slug)
         ramo = dados.pop("ramo")
-        linhas.append({"slug": slug, "template": ramo, "dados": dados, "cnpj": cnpj,
+        modelo = dados.pop("template", ramo)
+        linhas.append({"slug": slug, "template": modelo, "dados": dados, "cnpj": cnpj,
                        "nome": nome, "ativo": True, "atualizado_em": agora})
         fila.append({
             "cnpj": cnpj, "email": (lead.get("email") or "").strip().lower(),

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{nome}} | {{rotulo}} {{em_bairro}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --petroleo:#0F3B3D; --petroleo-2:#14494B; --petroleo-3:#1B5A5C; --agua:#8ED6CB;
+    --ambar:#F2A33A; --ambar-2:#E08F22;
+    --papel:#F7F4EE; --branco:#FFFFFF; --linha:#E4DED3; --texto:#1A2A2B; --suave:#56676A;
+    --sans:"Plus Jakarta Sans",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);font-size:17px;line-height:1.6;color:var(--texto);background:var(--branco)}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  a:focus-visible,summary:focus-visible{outline:3px solid var(--ambar);outline-offset:3px}
+  p,h1,h2,h3{text-wrap:pretty}
+
+  .previa{display:flex;gap:16px;align-items:center;justify-content:center;padding:10px 20px;background:#E6246B;color:#fff;font-size:13.5px;font-weight:500;line-height:1.4;text-align:center}
+  .previa a{flex:none;color:#E6246B;background:#fff;text-decoration:none;font-weight:700;padding:6px 14px;border-radius:999px}
+
+  .wrap{max-width:1180px;margin:0 auto}
+  .olho{display:inline-flex;align-items:center;gap:12px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ambar-2);margin-bottom:16px}
+  .olho::before{content:"";width:28px;height:2px;background:currentColor}
+  h2{font-weight:800;font-size:clamp(30px,3.6vw,44px);line-height:1.12;letter-spacing:-.02em;color:var(--petroleo);max-width:20ch}
+  .lead{font-size:18px;color:var(--suave);max-width:56ch;margin-top:14px}
+  section{padding:104px 28px}
+
+  /* botões (o cta_html vem pronto como .btn .btn-cheio) */
+  .botoes{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:10px;font-weight:700;font-size:16px;text-decoration:none;transition:transform .15s ease,background .2s ease,border-color .2s ease}
+  .btn:active{transform:scale(.98)}
+  .btn-cheio{background:var(--ambar);color:#1F1606}
+  .btn-cheio:hover{background:var(--ambar-2)}
+  .btn-linha{border:1.5px solid rgba(255,255,255,.35);color:#fff}
+  .btn-linha:hover{border-color:#fff}
+  .btn svg{width:20px;height:20px;flex:none}
+
+  /* topo + abertura (fundo escuro contínuo) */
+  .escuro{background:radial-gradient(1200px 600px at 85% -10%,var(--petroleo-3) 0%,transparent 60%),var(--petroleo);color:#DCEAE8}
+  .nav{position:sticky;top:0;z-index:10;background:rgba(15,59,61,.94);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08)}
+  .nav-in{max-width:1180px;margin:0 auto;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .marca{font-weight:800;font-size:19px;letter-spacing:-.01em;text-decoration:none;color:#fff}
+  .marca small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--agua)}
+  .nav ul{display:flex;gap:28px;list-style:none;font-weight:600;font-size:15px;color:#C4D8D5}
+  .nav ul a{text-decoration:none}
+  .nav ul a:hover{color:#fff}
+  .nav .fale{padding:10px 18px;border-radius:8px;background:var(--ambar);color:#1F1606;text-decoration:none;font-weight:700;font-size:15px}
+
+  .hero-in{max-width:1180px;margin:0 auto;padding:84px 28px 96px;display:grid;grid-template-columns:1.15fr .85fr;gap:64px;align-items:center}
+  .hero .olho{color:var(--agua)}
+  h1{font-weight:800;font-size:clamp(34px,4.4vw,54px);line-height:1.06;letter-spacing:-.025em;color:#fff;max-width:17ch}
+  h1 span{display:block;color:var(--agua)}
+  .intro{font-size:19px;color:#C4D8D5;max-width:46ch;margin:24px 0 34px}
+  .nota{font-size:14px;color:#9DB8B4;margin-top:16px}
+
+  .painel{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:28px}
+  .painel h3{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--agua);margin-bottom:18px}
+  .painel ul{list-style:none;display:grid;gap:4px}
+  .painel li{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}
+  .painel li:first-child{border-top:0}
+  .painel li i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(142,214,203,.15);color:var(--agua);font-style:normal;font-weight:800;font-size:13px}
+  .painel b{display:block;color:#fff;font-size:16px}
+  .painel span{font-size:14.5px;color:#9DB8B4}
+
+  .faixa{border-top:1px solid rgba(255,255,255,.08)}
+  .faixa ul{max-width:1180px;margin:0 auto;padding:0 28px;list-style:none;display:grid;grid-template-columns:repeat(3,1fr)}
+  .faixa li{padding:22px 0;font-weight:600;font-size:15px;color:#DCEAE8;display:flex;align-items:center;gap:12px}
+  .faixa li+li{padding-left:28px;border-left:1px solid rgba(255,255,255,.08)}
+  .faixa svg{width:20px;height:20px;color:var(--ambar);flex:none}
+
+  /* serviços */
+  .servicos{background:var(--papel)}
+  .grade{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:48px}
+  .grade li{background:var(--branco);border:1px solid var(--linha);border-radius:14px;padding:28px 26px;transition:border-color .2s ease,transform .2s ease}
+  .grade li:hover{border-color:var(--petroleo-3);transform:translateY(-2px)}
+  .grade .ico{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#E7F2F0;color:var(--petroleo-3);margin-bottom:18px}
+  .grade .ico svg{width:22px;height:22px}
+  .grade h3{font-size:19px;font-weight:800;color:var(--petroleo);margin-bottom:8px}
+  .grade p{font-size:15.5px;color:var(--suave)}
+
+  /* método (faixa escura com etapas) */
+  .metodo{background:var(--petroleo);color:#C4D8D5}
+  .metodo .wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:72px;align-items:start}
+  .metodo h2{color:#fff}
+  .metodo .olho{color:var(--agua)}
+  .metodo .lead{color:#9DB8B4}
+  .etapas{list-style:none;border-left:1px solid rgba(255,255,255,.14);counter-reset:e}
+  .etapas li{counter-increment:e;position:relative;padding:0 0 40px 36px}
+  .etapas li:last-child{padding-bottom:0}
+  .etapas li::before{content:"";position:absolute;left:-6px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--ambar);box-shadow:0 0 0 5px rgba(242,163,58,.18)}
+  .etapas small{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--agua);margin-bottom:4px}
+  .etapas small::before{content:"Etapa " counter(e)}
+  .etapas h3{font-size:24px;font-weight:800;color:#fff;letter-spacing:-.01em;margin-bottom:6px}
+  .etapas p{max-width:44ch}
+
+  /* sobre */
+  .sobre .wrap{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+  .sobre img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px}
+  .sobre p{font-size:19px;color:var(--suave);margin-top:18px;max-width:48ch}
+  .selos{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .selos span{padding:8px 14px;border-radius:999px;background:#E7F2F0;color:var(--petroleo-2);font-weight:700;font-size:14px}
+
+  /* dúvidas */
+  .duvidas{background:var(--papel)}
+  .duvidas .topo{text-align:center}
+  .duvidas .topo h2{margin:0 auto}
+  .duvidas .olho{justify-content:center}
+  .perguntas{max-width:780px;margin:44px auto 0;display:grid;gap:10px}
+  details{background:var(--branco);border:1px solid var(--linha);border-radius:12px;padding:0 22px}
+  summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;font-weight:700;font-size:17.5px;color:var(--petroleo)}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:24px;font-weight:500;color:var(--ambar-2);transition:transform .2s ease}
+  details[open] summary::after{transform:rotate(45deg)}
+  details p{padding:0 0 20px;color:var(--suave)}
+
+  /* chamada final + contato */
+  .final{text-align:center;padding:96px 28px}
+  .final h2{color:#fff;margin:0 auto;max-width:22ch}
+  .final .lead{color:#9DB8B4;margin:16px auto 32px}
+  .final .botoes{justify-content:center}
+  .contato-in{max-width:1180px;margin:0 auto;padding:0 28px 96px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .cartao{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:22px 24px}
+  .cartao small{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--agua);margin-bottom:6px}
+  .cartao b{color:#fff;font-size:17px;font-weight:700}
+  .cartao a{color:var(--ambar);font-weight:700;font-size:15px}
+  iframe{display:block;width:100%;height:360px;border:0}
+
+  footer{background:#0A2B2C;color:#9DB8B4;padding:36px 28px;text-align:center;font-size:15px}
+  footer strong{display:block;color:#fff;font-size:19px;font-weight:800;margin-bottom:4px}
+
+  .flutua{display:none}
+
+  @media (max-width:900px){
+    .nav ul{display:none}
+    .hero-in{grid-template-columns:1fr;padding:52px 22px 64px;gap:40px}
+    .faixa ul{grid-template-columns:1fr;padding:0 22px}
+    .faixa li{padding:16px 0}
+    .faixa li+li{padding-left:0;border-left:0;border-top:1px solid rgba(255,255,255,.08)}
+    section{padding:76px 22px}
+    .grade{grid-template-columns:1fr}
+    .metodo .wrap,.sobre .wrap{grid-template-columns:1fr;gap:40px}
+    .contato-in{grid-template-columns:1fr;padding:0 22px 72px}
+    .final{padding:76px 22px}
+    .btn{width:100%}
+    iframe{height:280px}
+    .previa{flex-direction:column;gap:8px}
+    .flutua{display:flex;position:fixed;z-index:20;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;
+      align-items:center;justify-content:center;background:var(--ambar);color:#1F1606;box-shadow:0 8px 24px rgba(10,43,44,.35)}
+    .flutua svg{width:28px;height:28px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.grade li,summary::after{transition:none}}
+</style>
+</head>
+<body>
+{{previa_html}}
+
+<div class="escuro">
+  <nav class="nav" aria-label="Principal">
+    <div class="nav-in">
+      <a class="marca" href="#">{{nome}}<small>{{rotulo}}</small></a>
+      <ul>
+        <li><a href="#servicos">Serviços</a></li>
+        <li><a href="#como-trabalhamos">Como trabalhamos</a></li>
+        <li><a href="#duvidas">Dúvidas</a></li>
+        <li><a href="#contato">Contato</a></li>
+      </ul>
+      <a class="fale" href="#contato">Fale conosco</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-in">
+      <div>
+        <p class="olho">{{rotulo}} {{em_bairro}}</p>
+        <h1>{{titulo}} <span>Perto de você, {{em_bairro}}.</span></h1>
+        <p class="intro">{{intro}}</p>
+        <div class="botoes">
+          {{cta_html}}
+          <a class="btn btn-linha" href="#servicos">Ver serviços</a>
+        </div>
+        <p class="nota">Primeira conversa sem compromisso.</p>
+      </div>
+      <aside class="painel" aria-label="O que fica com a gente">
+        <h3>Todo mês, com a gente</h3>
+        <ul>
+          <li><i>1</i><div><b>Impostos e guias</b><span>Apurados e enviados antes do vencimento.</span></div></li>
+          <li><i>2</i><div><b>Folha e encargos</b><span>Admissões, férias e rescisões sem surpresa.</span></div></li>
+          <li><i>3</i><div><b>Obrigações em dia</b><span>Entregas ao governo no prazo, sem multa.</span></div></li>
+          <li><i>4</i><div><b>Números claros</b><span>Você entende para onde vai o dinheiro da empresa.</span></div></li>
+        </ul>
+      </aside>
+    </div>
+  </header>
+
+  <div class="faixa">
+    <ul>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Desde {{ano}}</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>{{bairro}}, Rio de Janeiro</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>Você fala direto com quem cuida da sua empresa</li>
+    </ul>
+  </div>
+</div>
+
+<section class="servicos" id="servicos">
+  <div class="wrap">
+    <p class="olho">Serviços</p>
+    <h2>{{servicos_titulo}}</h2>
+    <p class="lead">{{servicos_lead}}</p>
+    <ul class="grade">
+{{servicos_html}}
+    </ul>
+  </div>
+</section>
+
+<section class="metodo" id="como-trabalhamos">
+  <div class="wrap">
+    <div>
+      <p class="olho">Como trabalhamos</p>
+      <h2>Organização primeiro. Depois, rotina sem susto.</h2>
+      <p class="lead">Quatro etapas, do primeiro contato ao dia a dia, para você saber o que acontece em cada momento.</p>
+    </div>
+    <ol class="etapas">
+      <li><small></small><h3>Conversa inicial</h3><p>Você conta como a empresa funciona hoje e o que precisa resolver.</p></li>
+      <li><small></small><h3>Raio-x da empresa</h3><p>Olhamos regime de impostos, pendências e documentos para mostrar onde dá para melhorar.</p></li>
+      <li><small></small><h3>Transição tranquila</h3><p>Se você já tem contador, organizamos a troca sem parar a rotina da empresa.</p></li>
+      <li><small></small><h3>Rotina em dia</h3><p>Guias, folha e entregas no prazo, com um contato que responde quando você precisa.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sobre">
+  <div class="wrap">
+    <img src="{{foto_lateral_url}}" alt="" loading="lazy">
+    <div>
+      <p class="olho">Sobre</p>
+      <h2>{{nome}}</h2>
+      <p>{{sobre}}</p>
+      <div class="selos"><span>Desde {{ano}}</span><span>{{bairro}}</span><span>Atendimento próximo</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="duvidas" id="duvidas">
+  <div class="wrap">
+    <div class="topo">
+      <p class="olho">Dúvidas</p>
+      <h2>O que as empresas perguntam antes de começar.</h2>
+    </div>
+    <div class="perguntas">
+{{faq_html}}
+    </div>
+  </div>
+</section>
+
+<div class="escuro" id="contato">
+  <div class="final">
+    <p class="olho">Próximo passo</p>
+    <h2>Vamos conversar sobre a sua empresa?</h2>
+    <p class="lead">Uma conversa rápida para entender o momento da empresa e mostrar como a gente pode ajudar.</p>
+    <div class="botoes">{{cta_html}}</div>
+  </div>
+  <div class="contato-in">
+    <div class="cartao"><small>Telefone</small><b>{{telefone}}</b></div>
+    <div class="cartao"><small>Endereço</small><b>{{endereco}}</b></div>
+    <div class="cartao"><small>Como chegar</small><a href="{{rota_url}}" target="_blank" rel="noopener">Abrir no mapa →</a></div>
+  </div>
+  <iframe title="Mapa de {{nome}}" loading="lazy" src="{{mapa_url}}"></iframe>
+</div>
+
+<footer>
+  <strong>{{nome}}</strong>
+  {{rotulo}}, {{bairro}}, Rio de Janeiro
+</footer>
+{{flutua_html}}
+</body>
+</html>
