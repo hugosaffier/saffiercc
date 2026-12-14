@@ -25,6 +25,6 @@ IMAP_HOST = "imap.hostinger.com"
 IMAP_PORTA = 993
 
 # Ritmo de envio (piloto). Comece baixo e aumente aos poucos.
-LIMITE_POR_DIA = 50
+LIMITE_POR_DIA = 55
 PAUSA_MIN_SEG = 60
 PAUSA_MAX_SEG = 180
