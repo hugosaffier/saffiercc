@@ -83,8 +83,8 @@ Se não for o momento, sem problema. Este é o único e-mail que vou mandar.
 {assinatura}
 """
 
-ASSUNTO_SEM_SITE = "Site para {nome}"
-ASSUNTO_COM_SITE = "Uma ideia para o site de {nome}"
+ASSUNTO_SEM_SITE = "Eu criei um site para sua empresa"
+ASSUNTO_COM_SITE = "Eu criei um site novo pra sua empresa"
 
 # MEI cujo "nome da empresa" é o nome do próprio dono: fala com a pessoa, sem citar o nome.
 PESSOA = """Oi, tudo bem?
@@ -100,7 +100,7 @@ Se não for o momento, sem problema. Este é o único e-mail que vou mandar.
 {assinatura}
 """
 
-ASSUNTO_PESSOA = "Criei um site para o seu negócio"
+ASSUNTO_PESSOA = "Eu criei um site para seu negócio"
 RAMO_TXT = {"estetica": "beleza", "restaurante": "alimentação", "academia": "academia"}
 
 
