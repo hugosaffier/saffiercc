@@ -5,100 +5,106 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Saffier lapidação 3D</title>
-<meta name="claude:search" content="Mockup de landing page da Saffier com uma safira 3D em tempo real. Ao rolar, a pedra volta ao estado bruto, é cortada faceta por faceta, se abre em três camadas e termina gigante no rodapé. Dá para arrastar e girar a pedra. Visual de fotografia de estúdio, com fundos em ameixa, magenta, amarelo e laranja. Site animado, scroll 3D, WebGL.">
+<meta name="claude:search" content="Mockup de landing page da Saffier em sete cenas, uma por gesto de scroll. Uma safira 3D volta ao estado bruto, é cortada faceta por faceta, se abre em três camadas e termina gigante na cena de contato. A pedra é uma sequência de imagens pré-renderizadas. Dá para arrastar e girar na abertura. Site animado, scroll por seção, sequência de quadros.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Saffier: seu negócio já tem valor. Falta lapidar.">
 <meta property="og:description" content="Modelo de site com uma safira 3D que é lapidada conforme você rola.">
+<meta property="og:image" content="https://saffier.cc/p/lapidacao/capa.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="g/s0.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light;--bg:#1B0617;--ink:#FFFFFF;--g:max(5vw,18px)}
+:root{color-scheme:dark;--g:max(5vw,20px);--u:min(1vw,1.7vh)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;touch-action:pan-y}
+html,body{margin:0;background:#1B0617}
+body{color:#fff;font:400 17px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3{font-family:"Bricolage Grotesque",Inter,sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1;margin:0;text-wrap:balance}
-h1{font-size:clamp(42px,6.4vw,92px)}h2{font-size:clamp(36px,5vw,70px)}h3{font-size:clamp(22px,2vw,28px);letter-spacing:-.015em;line-height:1.1}
+h1{font-size:clamp(40px,calc(var(--u)*6.4),104px)}h2{font-size:clamp(34px,calc(var(--u)*5),80px)}h3{font-size:clamp(20px,calc(var(--u)*2),30px);letter-spacing:-.015em;line-height:1.1}
 p{margin:0;max-width:46ch;text-wrap:pretty}a{color:inherit}
-a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
-#gem{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-#lit{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at var(--x,70%) var(--y,50%),rgb(255 255 255/var(--hi,.2)) 0,transparent 46vmax),radial-gradient(circle at var(--x,70%) var(--y,50%),transparent 30vmax,rgb(20 0 18/var(--lo,.4)) 105vmax)}
-#sh{position:fixed;left:0;top:0;width:100px;height:100px;margin:-50px;z-index:0;pointer-events:none;background:radial-gradient(closest-side,rgb(25 0 20/.62),rgb(60 0 40/.30) 45%,transparent)}
-main,footer,header{position:relative;z-index:1}
-.s{min-height:100vh;min-height:100svh;padding:110px var(--g) 80px;display:grid;align-content:center}
-.s>div{display:grid;gap:26px;width:min(100%,600px)}
-.r>div{justify-self:end;width:min(100%,520px)}
-.b{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;border-radius:10px;justify-self:start;transition:transform .2s}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.s{position:relative;min-height:100svh;padding:90px var(--g) 50px;display:grid;align-content:center;background:var(--c);color:var(--k)}
+.s>div{position:relative;display:grid;gap:clamp(14px,2.6vh,28px);width:min(50%,620px)}
+.r>div{justify-self:end;width:min(44%,540px)}
+.b{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;background:var(--k);color:var(--c);font-weight:600;text-decoration:none;border-radius:10px;justify-self:start;transition:transform .2s}
 .b:hover{transform:translateY(-3px)}.b:active{transform:scale(.97)}
-.grab{cursor:grab}.grabbing{cursor:grabbing;user-select:none}
-@media(max-width:820px){.s{align-content:end;padding:50vh var(--g) 56px;padding-top:50svh}.s>div,.r>div{width:100%;justify-self:start;gap:18px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-<style>
-/* troca de fundo acompanha o movimento */
-body{transition:background-color .55s ease,color .35s ease}
-.b{transition:transform .2s,background-color .55s,color .35s}
-#gem{height:100vh;height:100lvh}
-</style>
-</head>
-<body>
-<div id="lit" aria-hidden="true"></div><div id="sh" aria-hidden="true"></div>
-<canvas id="gem" aria-hidden="true"></canvas>
-
-<style>
-header{position:fixed;inset:0 0 auto;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:18px var(--g)}
+/* modo cenas: uma tela por gesto. Só opacity e transform mudam, nada é redesenhado */
+.deck,.deck body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
+.deck .s{position:fixed;inset:0;min-height:0;background:none;z-index:2;opacity:0;visibility:hidden;transform:translateY(calc(var(--d,1)*7vh));transition:opacity .28s,transform .5s cubic-bezier(.3,0,.2,1),visibility 0s .5s}
+.deck .s.on{opacity:1;visibility:visible;transform:none;transition:opacity .55s .48s,transform .8s .42s cubic-bezier(.16,1,.3,1),visibility 0s}
+.l{position:fixed;inset:0;opacity:0;transition:opacity .9s;pointer-events:none;display:none}
+.deck .l{display:block}.l.on{opacity:1}
+#st{position:fixed;left:0;top:0;width:600px;height:600px;margin:-300px;z-index:1;pointer-events:none;display:none;will-change:transform}
+.deck #st{display:block}
+#fl{animation:fl 6s ease-in-out infinite alternate;width:100%;height:100%}
+@keyframes fl{from{transform:translateY(-1.1%)}to{transform:translateY(1.1%)}}
+#gem{width:100%;height:100%;display:block}
+#sh{position:absolute;left:15%;width:76%;height:16%;top:80%;background:radial-gradient(closest-side,rgb(25 0 20/.6),rgb(50 0 35/.28) 50%,transparent);transition:opacity .6s,transform .9s}
+header{position:fixed;inset:0 0 auto;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:14px var(--g);transition:color .5s}
 header b{font:800 26px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em}
 header a{text-decoration:none;font-weight:500;display:inline-flex;min-height:44px;align-items:center}
 nav{display:flex;gap:30px}nav a:hover{text-decoration:underline;text-underline-offset:6px}
-@media(max-width:820px){nav a:not(:last-child){display:none}}
+#dots{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:4;display:none;transition:color .5s}
+.deck #dots{display:grid}
+#dots button{width:26px;height:26px;padding:0;border:0;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}
+#dots button::before{content:"";width:7px;height:7px;border-radius:9px;background:currentColor;opacity:.4;transition:height .3s,opacity .3s}
+#dots button[aria-current]::before{height:20px;opacity:1}
+.hint{font-size:14px;opacity:.75}
+.n{display:flex;align-items:end;gap:14px;font-variant-numeric:tabular-nums;line-height:1.3}
+.n b{font:800 clamp(76px,calc(var(--u)*12),190px)/.8 "Bricolage Grotesque",sans-serif;letter-spacing:-.05em}
+#lay{display:grid;gap:clamp(14px,3.4vh,38px);list-style:none;margin:0;padding:0}#lay h3{margin-bottom:6px}
+dl{margin:0;border-top:2px solid}dl div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6px 24px;padding:clamp(10px,2.2vh,22px) 0;border-bottom:2px solid}
+dt{font:700 clamp(20px,calc(var(--u)*1.9),28px)/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.015em}dd{margin:0}
+#contato{align-content:start;padding-top:max(90px,13vh)}#contato>div{justify-self:center;justify-items:center;text-align:center;width:min(100%,820px)}#contato .b{justify-self:center}
+#contato small{font-size:14px}
+@media(min-width:821px){
+#servicos>div{width:min(54%,700px)}}
+@media(max-width:820px){
+nav a:not(:last-child){display:none}
+body{font-size:16px;line-height:1.45}
+.s{padding:calc(var(--t)*100svh) var(--g) 22px;align-content:start}
+.s>div,.r>div,#servicos>div{width:100%;justify-self:start;padding-right:10px;gap:clamp(10px,2.1vh,20px)}
+h1{font-size:clamp(34px,min(10.8vw,6.1vh),60px)}h2{font-size:clamp(28px,min(9vw,5.2vh),52px)}h3,dt{font-size:clamp(18px,2.9vh,24px)}
+#lay{gap:clamp(9px,1.9vh,20px)}#lay h3{margin-bottom:3px}
+dl div{grid-template-columns:1fr;gap:3px;padding:clamp(8px,1.6vh,16px) 0}
+.n b{font-size:clamp(64px,12vh,110px)}
+#contato{padding-top:88px}#contato>div{padding:0}}
+@media(max-width:820px) and (max-height:600px){.hint{display:none}body{font-size:15px}}
+@media(max-height:560px) and (min-width:821px){body{font-size:15px}.b{min-height:46px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+</head>
+<body>
+<div id="bgs" aria-hidden="true"></div>
+<div id="st" aria-hidden="true"><div id="sh"></div><div id="fl"><canvas id="gem" width="1200" height="1200"></canvas></div></div>
+
 <header><a href="#topo"><b>Saffier</b></a><nav><a href="#processo">Processo</a><a href="#camadas">O que vai dentro</a><a href="#servicos">Serviços</a><a href="#contato">Contato</a></nav></header>
 
 <main>
-<style>
-#topo p{font-size:clamp(17px,1.4vw,20px)}
-.hint{font-size:14px!important;opacity:.7}
-</style>
-<section class="s" id="topo"><div>
+<section class="s" id="topo" style="--c:#1B0617;--k:#fff;--t:.47"><div>
 <h1>Seu negócio já tem valor. Falta lapidar.</h1>
 <p>Saffier é “safira” em holandês. A gente pega o que sua empresa faz bem e corta até brilhar na tela: site, campanha e inteligência artificial.</p>
 <a class="b" href="#contato">Quero um modelo grátis</a>
-<p class="hint">Arraste a pedra para girar. Role para ver como ela é feita.</p>
+<p class="hint">Arraste a pedra para girar.</p>
 </div></section>
 
-<section class="s r" id="processo"><div>
+<section class="s r" id="processo" style="--c:#B80F58;--k:#fff;--t:.55"><div>
 <h2>Toda empresa chega em estado bruto</h2>
 <p>Informação espalhada, foto de celular, texto que só quem é da casa entende. O valor está ali, mas o cliente não enxerga. Começamos ouvindo: o que você vende, para quem e por que escolhem você.</p>
 </div></section>
 
-<style>
-.n{display:flex;align-items:baseline;gap:14px;font-variant-numeric:tabular-nums}
-.n b{font:800 clamp(84px,12vw,168px)/.85 "Bricolage Grotesque",sans-serif;letter-spacing:-.05em;min-width:0}
-</style>
-<section class="s" id="corte"><div>
+<section class="s" id="corte" style="--c:#B80F58;--k:#fff;--t:.49"><div>
 <h2>Cada corte tem um motivo</h2>
-<div class="n"><b id="fac">57</b><span>de 57 facetas<br>cortadas</span></div>
-<p>Sai o que confunde, fica o que vende. Cada faceta aqui é um plano calculado na hora pela sua placa de vídeo, e o corte avança conforme você rola.</p>
+<div class="n"><b id="fac">29</b><span>de 57 facetas<br>já cortadas</span></div>
+<p>Sai o que confunde, fica o que vende. Cada decisão de texto, foto e botão tira um pedaço da casca.</p>
 </div></section>
 
-<section class="s r" id="brilho"><div>
+<section class="s r" id="brilho" style="--c:#FFC800;--k:#17161B;--t:.57"><div>
 <h2>Aí a luz entra</h2>
 <p>Com os ângulos certos, a luz bate, circula por dentro e volta para quem olha. Um bom site faz igual: a pessoa chega, entende em segundos e sabe qual é o próximo passo.</p>
 </div></section>
 
-<style>
-#camadas>div{width:min(100%,1240px);justify-self:center;grid-template-columns:1fr 1fr;align-items:center}
-#camadas h2{grid-column:1/-1;max-width:none}
-#lay{grid-column:2;display:grid;gap:34px;list-style:none;margin:0;padding:0}
-#lay h3{margin-bottom:8px}
-@media(min-width:821px){#camadas{align-content:start;padding-top:120px}
-#camadas>div{width:100%}
-#lay{display:block;position:static}#lay li{position:absolute;left:58%;width:min(37%,440px);transform:translateY(-14px)}
-#camadas{position:relative}
-#lay li::before{content:"";position:absolute;right:calc(100% + 16px);top:14px;width:var(--w,120px);height:2px;background:currentColor}}
-@media(max-width:820px){#camadas>div{display:grid;grid-template-columns:1fr}#lay{grid-column:1;gap:20px}}
-</style>
-<section class="s" id="camadas"><div>
+<section class="s r" id="camadas" style="--c:#1B0617;--k:#fff;--t:.41"><div>
 <h2>Abra e veja o que tem dentro</h2>
 <ul id="lay">
 <li><h3>O que a pessoa vê</h3><p>Design, texto e movimento. A animação entra onde ajuda a entender.</p></li>
@@ -107,14 +113,7 @@ nav{display:flex;gap:30px}nav a:hover{text-decoration:underline;text-underline-o
 </ul>
 </div></section>
 
-<style>
-#servicos>div{width:min(100%,680px)}@media(min-width:821px){#servicos>div{width:min(56vw,680px)}}
-#servicos dl{margin:0;border-top:2px solid}
-#servicos dl div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 28px;padding:20px 0;border-bottom:2px solid}
-dt{font:700 clamp(21px,1.9vw,27px)/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.015em}dd{margin:0}
-@media(max-width:560px){#servicos dl div{grid-template-columns:1fr}}
-</style>
-<section class="s" id="servicos"><div>
+<section class="s" id="servicos" style="--c:#F4F0EA;--k:#17161B;--t:.36"><div>
 <h2>Escolha por onde começar</h2>
 <dl>
 <div><dt>Site novo</dt><dd>Você vê um modelo do seu site antes de pagar qualquer coisa.</dd></div>
@@ -123,263 +122,100 @@ dt{font:700 clamp(21px,1.9vw,27px)/1.1 "Bricolage Grotesque",sans-serif;letter-s
 </dl>
 </div></section>
 
-<style>
-#contato{align-content:start;padding-top:17vh}
-#contato>div{justify-self:center;justify-items:center;text-align:center;width:min(100%,820px)}
-#contato .b{justify-self:center}
-footer{background:#17161B;color:#FBFAF7;padding:34px var(--g);display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between;font-size:15px}
-@media(max-width:820px){#contato{padding-top:110px}}
-</style>
-<section class="s" id="contato"><div>
+<section class="s" id="contato" style="--c:#FF5530;--k:#17161B;--t:.12"><div>
 <h2>Traga a pedra. A gente corta.</h2>
 <p>Conte o que sua empresa faz e receba um modelo do seu site, de graça.</p>
 <a class="b" href="https://saffier.cc/">Pedir meu modelo</a>
+<small>Mockup com textos de exemplo, para aprovação</small>
 </div></section>
 </main>
-<footer><span>Saffier, sites, campanhas e IA</span><span>Mockup: textos de exemplo para aprovação</span><a href="https://saffier.cc/">saffier.cc</a></footer>
+<div id="dots" role="group" aria-label="Cenas"></div>
 
-<script id="fs" type="x-shader">#version 300 es
-precision highp float;
-const int N=57;
-uniform vec4 P[N];       // normal.xyz + distância de cada faceta
-uniform float Q[N];      // 1 = faceta ainda bruta, 0 = polida
-uniform vec2 uC;uniform float uR,uS,uRough,uPx;
-uniform vec3 uBg;        // cor do fundo, que reflete na pedra
-uniform mat3 uM;
-out vec4 o;
-
-float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
-float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*f*(f*(f*6.-15.)+10.);
- return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
- mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float box(vec2 p,vec2 c,vec2 s,float e){vec2 q=smoothstep(s+e,s-e,abs(p-c));return q.x*q.y;}
-
-// estúdio fotográfico: ambiente escuro, softbox no alto, tiras laterais e pontos de luz pequenos
-vec3 env(vec3 d){
- vec3 c=mix(vec3(.012,.008,.016),vec3(.10,.085,.11),smoothstep(-.2,.9,d.y));
- c+=uBg*.55*smoothstep(.25,-.9,d.y);
- if(d.y>.05){vec2 p=d.xz/d.y;
-  c+=vec3(3.4,3.3,3.5)*box(p,vec2(-.75,.35),vec2(.62,.42),.10)*(.45+.55*smoothstep(-1.5,0.,p.x));
-  c+=vec3(1.9,1.75,1.7)*box(p,vec2(1.25,-.55),vec2(.35,.7),.12);}
- if(d.x<0.){vec2 p=d.yz/-d.x;c+=vec3(2.1,2.2,2.6)*box(p,vec2(.15,.55),vec2(.75,.13),.05);}
- else{vec2 p=d.yz/d.x;c+=vec3(2.8,1.7,1.0)*box(p,vec2(.05,.25),vec2(.6,.10),.06);}
- if(d.z>0.){vec2 p=d.xy/d.z;c+=vec3(1.1,1.1,1.2)*box(p,vec2(-1.15,.9),vec2(.22,.5),.1);}
- // leds
- vec3 a=abs(d.x)>.0?d:d;float s=0.;
- s+=pow(max(dot(a,normalize(vec3(.35,.80,.50))),0.),900.);
- s+=pow(max(dot(a,normalize(vec3(-.25,.55,.80))),0.),1200.);
- s+=pow(max(dot(a,normalize(vec3(.72,.42,.55))),0.),1200.);
- s+=pow(max(dot(a,normalize(vec3(.10,.97,-.2))),0.),900.);
- s+=pow(max(dot(a,normalize(vec3(-.80,.30,-.5))),0.),900.);
- s+=pow(max(dot(a,normalize(vec3(.55,.35,-.75))),0.),900.);
- s+=pow(max(dot(a,normalize(vec3(-.2,.25,-.95))),0.),900.);
- float rg=atan(d.z,d.x);c+=vec3(1.5,1.35,1.5)*smoothstep(.35,.75,sin(rg*7.+1.3))*smoothstep(.30,.42,d.y)*smoothstep(.80,.62,d.y);
- c+=vec3(.75,.35,.6)*smoothstep(.3,.8,sin(rg*5.+.4))*smoothstep(-.75,-.5,d.y)*smoothstep(.0,-.2,d.y);
- return c+s*22.;}
-
-void exitT(vec3 p,vec3 d,float lo,float hi,out float t,out vec3 n){
- t=1e4;n=vec3(0,1,0);
- for(int i=0;i<N;i++){float k=dot(P[i].xyz,d);if(k>1e-5){float s=(P[i].w-dot(P[i].xyz,p))/k;if(s<t){t=s;n=P[i].xyz;}}}
- if(d.y>1e-5){float s=(hi-p.y)/d.y;if(s<t){t=s;n=vec3(0,1,0);}}
- if(d.y<-1e-5){float s=(lo-p.y)/d.y;if(s<t){t=s;n=vec3(0,-1,0);}}t=max(t,0.);}
-
-// a = entrada, a2 = segunda faceta mais próxima (para o chanfro das arestas)
-bool enter(vec3 p,vec3 d,float lo,float hi,out float a,out float b,out vec3 n,out float a2,out vec3 n2,out float r){
- a=-1e4;a2=-1e4;b=1e4;n=n2=vec3(0);r=0.;
- for(int i=0;i<N;i++){float k=dot(P[i].xyz,d),s=(P[i].w-dot(P[i].xyz,p))/k;
-  if(k<0.){if(s>a){a2=a;n2=n;a=s;n=P[i].xyz;r=Q[i];}else if(s>a2){a2=s;n2=P[i].xyz;}}else b=min(b,s);}
- float u=(hi-p.y)/d.y,v=(lo-p.y)/d.y;
- if(d.y<0.){if(u>a){a2=a;n2=n;a=u;n=vec3(0,1,0);r=0.;}b=min(b,v);}else{if(v>a){a2=a;n2=n;a=v;n=vec3(0,-1,0);r=0.;}b=min(b,u);}
- return a<b;}
-
-// relevo da rocha: lascas (cristas) + grão
-float relief(vec3 p){
- vec3 w=p+.22*vec3(ns(p*2.3),ns(p*2.3+11.),ns(p*2.3+23.));
- float a=abs(ns(w*2.4)*2.-1.),b=abs(ns(w*5.3+5.)*2.-1.);
- return a*.085+b*.040+ns(p*13.)*.014;}
-float field(vec3 p){float q=relief(p),m=-9.;
- for(int i=0;i<N;i++)m=max(m,dot(P[i].xyz,p)-P[i].w+q*Q[i]);return m;}
-
-vec3 tone(vec3 x){x*=.92;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-
-void main(){
- vec2 uv=(gl_FragCoord.xy-uC)/uR;
- vec3 wd=normalize(vec3(uv,-4.6)),ro=vec3(0,0,4.6)*uM,rd=wd*uM;
- float T=1e4,lo=-9.,hi=9.,off=0.,gap=0.,T2=0.,rk=0.;vec3 n=vec3(0),n2=n;
- int K=uS>.002?3:1;
- for(int s=0;s<K;s++){
-  float l=-9.,u=9.,f=0.;
-  if(K==3){if(s==0){l=.06;f=uS;}else if(s==1){l=-.34;u=.06;}else{u=-.34;f=-uS;}}
-  float a,b,a2,r;vec3 m,m2;
-  if(enter(ro-vec3(0,f,0),rd,l,u,a,b,m,a2,m2,r)&&a<T){T=a;n=m;T2=a2;n2=m2;lo=l;hi=u;off=f;gap=b-a;rk=r;}
- }
- if(T>9e3){o=vec4(0);return;}
- vec3 p=ro+rd*T-vec3(0,off,0);
- float al=clamp(gap/(uPx*4.),0.,1.);
- bool rough=rk>.02;
- if(uRough>.01){            // caminha até a superfície quebrada
-  float t=T,e=1.;vec3 q=p;
-  for(int i=0;i<18;i++){e=field(q);if(e<.0025)break;t+=e*.85;q=ro+rd*t;if(t>T+gap)break;}
-  if(e>.03){o=vec4(0);return;}
-  p=q;
-  float m1=-9.;float rr=relief(p);for(int i=0;i<N;i++){float f=dot(P[i].xyz,p)-P[i].w+rr*Q[i];if(f>m1){m1=f;n=P[i].xyz;rk=Q[i];}}
-  rough=rk>.02;T2=-9e3;
- }
- vec3 col=vec3(0);
- if(rk<.98){
-  // chanfro: aresta real nunca é perfeita, ela pega um fio de luz
-  float w=smoothstep(.014,.0,(T-T2)*max(dot(-rd,n),.15));
-  vec3 nb=normalize(mix(n,n2,w*.5));
-  float F=.077+.923*pow(1.-max(dot(-rd,nb),0.),5.);
-  col=env(uM*reflect(rd,nb));col=col/(1.+col*.35)*F*(.8+w*1.3);
-  vec3 d=refract(rd,nb,1./1.77),q=p-n*1e-3,at=vec3(1.-F);
-  for(int b=0;b<7;b++){
-   float t;vec3 m;exitT(q,d,lo,hi,t,m);q+=d*t;
-   at*=exp(-t*vec3(.10,1.15,.42));
-   vec3 g=refract(d,-m,1.77);float f=1.;
-   if(dot(g,g)>.01){
-    f=.077+.923*pow(1.-clamp(dot(g,m),0.,1.),5.);
-    vec3 r=refract(d,-m,1.735),v=refract(d,-m,1.81);
-    if(dot(v,v)<.01)v=g;
-    col+=at*(1.-f)*vec3(env(uM*r).r,env(uM*g).g,env(uM*v).b)*1.55;}
-   at*=f;d=reflect(d,-m);q-=m*1e-4;
-   if(max(at.r,at.b)<.015)break;}
-  col+=at*vec3(.35,.03,.20);
- }
- if(rough){
-  float e=.006;float f0=field(p);
-  vec3 g=normalize(vec3(field(p+vec3(e,0,0)),field(p+vec3(0,e,0)),field(p+vec3(0,0,e)))-f0);
-  float c0=ns(p*31.);vec3 fi=vec3(ns(p*31.+vec3(.2,0,0)),ns(p*31.+vec3(0,.2,0)),ns(p*31.+vec3(0,0,.2)))-c0;
-  float c1=ns(p*74.);fi+=.6*(vec3(ns(p*74.+vec3(.2,0,0)),ns(p*74.+vec3(0,.2,0)),ns(p*74.+vec3(0,0,.2)))-c1);
-  vec3 m=normalize(uM*normalize(g-fi*.55)),V=-wd;
-  float rl=relief(p),ao=smoothstep(.15,.02,rl)*.75+.25;
-  float big=ns(p*1.7+3.),mid=ns(p*6.+9.);
-  vec3 alb=mix(vec3(.045,.032,.040),vec3(.20,.15,.145),smoothstep(.25,.8,mid*.5+c1*.25+big*.25));
-  alb=mix(alb,vec3(.30,.035,.12),smoothstep(.48,.72,big)*.75);      // cristal aparecendo na casca
-  vec3 L1=normalize(vec3(-.55,.75,.45)),L2=normalize(vec3(.95,.12,-.05)),L3=normalize(vec3(-.9,-.1,-.2));
-  vec3 s=alb*(vec3(3.6,3.5,3.7)*max(dot(m,L1),0.)+vec3(2.6,1.3,.7)*max(dot(m,L2),0.)+vec3(.7,.8,1.2)*max(dot(m,L3),0.)+mix(uBg*.5,vec3(.22),m.y*.5+.5));
-  float gl=mix(18.,90.,smoothstep(.45,.7,big));
-  s+=vec3(1.)*pow(max(dot(m,normalize(L1+V)),0.),gl)*mix(.12,1.1,smoothstep(.45,.72,big));
-  s+=vec3(1.,.6,.35)*pow(max(dot(m,normalize(L2+V)),0.),gl)*.35;
-  s*=ao;
-  s+=vec3(.75,.02,.22)*smoothstep(.016,.0,rl-.012)*.8*smoothstep(.4,.6,big); // veio translúcido
-  col=mix(col,s,smoothstep(.0,.6,rk));
- }
- o=vec4(pow(tone(col),vec3(1./2.2))*al,al);
-}
-</script>
 <script>
 {
-const $=i=>document.getElementById(i),cv=$('gem'),root=document.documentElement,
+const $=i=>document.getElementById(i),S=[...document.querySelectorAll('.s')],root=document.documentElement,N=S.length,M=28,L=24,
  still=matchMedia('(prefers-reduced-motion:reduce)').matches,
- clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+ clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,p2=n=>String(n).padStart(2,'0');
+root.classList.add('deck');
 
-// ---- lapidação brilhante: 57 planos, cada um com posição bruta e posição final
-const D=Math.PI/180,pl=[];
-const ring=(n,o,deg,r,y,up)=>{for(let i=0;i<n;i++){const a=(i+o)/n*2*Math.PI,s=Math.sin(deg*D),c=Math.cos(deg*D)*up;pl.push([s*Math.cos(a),c,s*Math.sin(a),s*r+c*y])}};
-pl.push([0,1,0,.36]);
-ring(8,0,36,1,.03,1);ring(8,.5,22,.565,.36,1);ring(8,.5,44,1,.03,1);
-ring(16,.25,90,.985,0,1);ring(8,0,41,1,-.03,-1);ring(8,.5,43.5,1,-.03,-1);
-let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-const raw=pl.map(p=>{const v=[0,1,2].map(i=>p[i]+(rnd()-.5)*.95),l=Math.hypot(...v);return [...v.map(x=>x/l),.80+rnd()*.34]});
-const ord=pl.map(()=>rnd()),buf=new Float32Array(57*4),raws=new Float32Array(57);
-function facets(cut){let done=0;for(let i=0;i<57;i++){const t=ease(clamp(cut*1.7-ord[i]*.7));if(t>.5)done++;raws[i]=1-ease(clamp((t-.45)/.4));
- const a=raw[i],b=pl[i],x=mix(a[0],b[0],t),y=mix(a[1],b[1],t),z=mix(a[2],b[2],t),l=Math.hypot(x,y,z);
- buf.set([x/l,y/l,z/l,mix(a[3],b[3],t)],i*4)}return done}
+// fundo de cada cena pronto em camada própria
+const HI=[.10,.13,.13,.45,.10,.8,.28],LO=[.5,.6,.6,.2,.5,.08,.25];
+const css=(i,v)=>S[i].style.getPropertyValue(v);
+$('bgs').innerHTML=S.map((s,i)=>'<div class="l"></div>').join('');const bg=[...$('bgs').children];
+$('dots').innerHTML=S.map((s,i)=>`<button aria-label="Cena ${i+1}: ${s.querySelector('h1,h2').textContent}"></button>`).join('');const dots=[...$('dots').children];
 
-// ---- roteiro: x,y na tela | raio | inclinação | giro | corte | abertura | fundo | texto
-const K=[
- ['topo',     .72,.49,.42, .82,0.0, 1, 0,'#1B0617','#FFFFFF',.10,.5],
- ['processo', .27,.50,.36, .30,1.3, 0, 0,'#B80F58','#FFFFFF',.12,.62],
- ['corte',    .73,.50,.39, .42,2.5,.5, 0,'#B80F58','#FFFFFF',.12,.62],
- ['brilho',   .27,.47,.40, .92,3.6, 1, 0,'#FFC800','#17161B',.45,.22],
- ['camadas',  .28,.56,.29, .24,4.6, 1,.40,'#1B0617','#FFFFFF',.10,.5],
- ['servicos', .95,.60,.46,1.30,5.6, 1, 0,'#F4F0EA','#17161B',.8,.10],
- ['contato',  .50,1.02,.62, .95,7.0, 1, 0,'#FF5530','#17161B',.28,.25]];
-const el=K.map(k=>$(k[0])),li=[...document.querySelectorAll('#lay li')];
-let W,H,tops,hs,small;
-function measure(){W=innerWidth;H=cv.clientHeight||innerHeight;small=W<=820;const y=scrollY;
- tops=el.map(e=>e.getBoundingClientRect().top+y);hs=el.map(e=>e.offsetHeight)}
+// posição da pedra: computador [x, y, raio/altura]; celular encaixa no espaço acima do texto
+const PC=[[.73,.49,.42],[.27,.50,.40],[.73,.50,.42],[.27,.48,.42],[.27,.55,.33],[.95,.60,.46],[.5,1.06,.66]],
+ TOP=[.76,1,.75,.84,.80,1,.9],BOT=[.80,.95,.75,.84,1.30,1,.9],FLAT=[1,1,1,.8,1,0,0];
+let W,H,P=[];
+function layout(){W=innerWidth;H=innerHeight;const m=W<=820;
+ P=S.map((s,i)=>{let x,y,r;
+  if(!m){[x,y,r]=PC[i];x*=W;y*=H;r=Math.min(r*H,W*.245*(i===6?1.5:i===5?1.15:1))}
+  else if(i===6){const b=s.firstElementChild.offsetTop+s.firstElementChild.offsetHeight;r=Math.min(W*.66,(H-b)*.95);x=W/2;y=Math.max(H*1.02,b+24+r*.9)}
+  else{const a=60,b=parseFloat(css(i,'--t'))*H-14;r=Math.min(W*(i===5?.46:.42),(b-a)/(TOP[i]+BOT[i]));x=i===5?W-r*.72:W/2;y=a+r*TOP[i]+((b-a)-r*(TOP[i]+BOT[i]))/2}
+  bg[i].style.background=`radial-gradient(circle at ${x}px ${y}px,rgb(255 255 255/${HI[i]}),transparent 46vmax),radial-gradient(circle at ${x}px ${y}px,transparent 30vmax,rgb(20 0 18/${LO[i]}) 105vmax),${css(i,'--c')}`;
+  return{x,y,r}});place(P[cur])}
+const F=600/2/1.34,place=p=>{$('st').style.transform=`translate3d(${p.x}px,${p.y}px,0) scale(${p.r/F})`;at=p};
+let cur=0,at={x:0,y:0,r:1},busy=false,next=null,ang=0;
 
-let cur=null,spin=0,vx=0,vy=0,dx=0,dy=0,drag=null,mx=0,my=0,tone=-1,pos={x:0,y:0,r:1};
-function target(){const y=scrollY;let i=0;while(i<K.length-1&&y>=tops[i+1])i++;
- const over=clamp(y-tops[i],0,Math.max(0,hs[i]-H)),start=tops[i]+Math.max(0,hs[i]-H);
- const t=i<K.length-1?clamp((y-start)/(tops[i+1]-start)):0,e=ease(clamp((t-.22)/.56)),a=K[i],b=K[i+1]||a;
- const px=k=>small?(k[0]==='contato'?.5:k[0]==='servicos'?.72:.5):k[1],
-  py=k=>small?(k[0]==='contato'?.92:.29):k[2],
-  rr=k=>small?Math.min(W*(k[0]==='contato'?.62:k[0]==='camadas'?.30:.40),H*.23*(k[0]==='contato'?1.6:1)):Math.min(k[3]*H,W*.30*(k[3]/.4));
- const q=t>.5?i+1:i;if(q!==tone){tone=q;root.style.setProperty('--bg',K[q][8]);root.style.setProperty('--ink',K[q][9])}
- el.forEach((s,j)=>s.style.opacity=j===i&&t>0?clamp(small?1.2-t*4:1.25-t*2.1,0,1):1);
- return {x:mix(px(a),px(b),e)*W,y:mix(py(a)*H-over,py(b)*H,e),r:mix(rr(a),rr(b),e),
-  rx:mix(a[4],b[4],e),ry:mix(a[5],b[5],e),cut:mix(a[6],b[6],e),hi:mix(a[10],b[10],e),lo:mix(a[11],b[11],e),...Object.fromEntries([0,1,2].map(i=>['b'+i,mix(lin(a[8])[i],lin(b[8])[i],e)])),sp:mix(a[7],b[7],e)}}
+// quadros: baixa tudo aos poucos, decodifica só os vizinhos da cena atual
+const cx=$('gem').getContext('2d'),bm=new Map(),blob=new Map(),get=n=>blob.get(n)??(blob.set(n,fetch(`g/${n}.webp`).then(r=>{if(!r.ok)throw 0;return r.blob()}).catch(()=>{blob.delete(n);return null})),blob.get(n));
+const dec=n=>{if(!bm.has(n))bm.set(n,{i:null,p:null});const e=bm.get(n);return e.p??(e.p=get(n).then(b=>b?createImageBitmap(b):null).then(i=>{if(bm.get(n)!==e){i?.close();return null}if(!i)bm.delete(n);return e.i=i}).catch(()=>{bm.delete(n);return null}))};
+const seq=i=>Array.from({length:M},(_,j)=>`m${i}${p2(j)}`),loop=Array.from({length:L},(_,j)=>'l'+p2(j));
+async function pool(a,f,k=6){const q=[...a];await Promise.all(Array.from({length:k},async()=>{while(q.length)await f(q.shift())}))}
+function near(c){const w=['s'+c];if(c<N-1)w.push('s'+(c+1),...seq(c));if(c)w.push('s'+(c-1),...seq(c-1));if(!c)w.push(...loop);
+ const k=new Set(w);for(const[n,e]of bm)if(!k.has(n)){e.i?.close();bm.delete(n)}return pool(w,dec,4)}
+function paint(n,a=1){const i=bm.get(n)?.i;if(!i)return false;if(a>=1)cx.clearRect(0,0,1200,1200);cx.globalAlpha=a;cx.drawImage(i,0,0,1200,1200);cx.globalAlpha=1;return true}
+const run=(ms,f)=>new Promise(ok=>{const t0=performance.now();(function k(t){const v=clamp((t-t0)/ms);f(v);v<1?requestAnimationFrame(k):ok()})(t0)});
+// o mais perto que já tiver chegado: se a rede atrasar, pula quadro em vez de travar
+function frame(i,e){const j=Math.round(e*(M-1));for(let d=0;d<M;d++){if(j-d>=0&&paint(`m${i}${p2(j-d)}`))return;if(j+d<M&&paint(`m${i}${p2(j+d)}`))return}}
+async function sharp(c){await dec('s'+c);if(cur!==c||busy||drag)return;await run(160,v=>{if(cur===c&&!busy&&!drag)paint('s'+c,v<1?.25:1)})}
 
-// ---- WebGL
-const gl=cv.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true});let pg,pb,pc,ok=false;const A={},B={},C={};
-const VS='#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}',
- HD='#version 300 es\nprecision highp float;uniform sampler2D t,g;uniform vec2 z,d;out vec4 o;';
-function prog(fs){const p=gl.createProgram();for(const[t,c]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){const x=gl.createShader(t);gl.shaderSource(x,c);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));gl.attachShader(p,x)}
- gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;const c={};return{p,u:n=>c[n]??(c[n]=gl.getUniformLocation(p,n))}}
-if(gl){pg=prog($('fs').textContent);
- // borrão gaussiano; na 1ª passada guarda só o que está quase branco
- pb=prog(HD+`uniform float k;void main(){vec2 u=gl_FragCoord.xy/z;vec3 c=vec3(0);float w=0.;for(int i=-12;i<=12;i++){float a=exp(-float(i*i)/50.);vec3 s=texture(t,u+d*float(i)).rgb;if(k>.5)s*=smoothstep(.72,1.,min(s.r,max(s.g,s.b)));c+=s*a;w+=a;}o=vec4(c/w,1);}`);
- pc=prog(HD+`void main(){vec2 u=gl_FragCoord.xy/z;vec4 c=texture(t,u);vec3 b=texture(g,u).rgb;o=vec4(c.rgb+b*(1.-c.rgb)*d.x,c.a);}`);
- ok=!!(pg&&pb&&pc);if(ok)gl.bindVertexArray(gl.createVertexArray());
- for(const f of[A,B,C])f.f=gl.createFramebuffer()}
-function tex(f,w,h){if(f.w===w&&f.h===h)return;gl.deleteTexture(f.t);f.t=gl.createTexture();f.w=w;f.h=h;gl.bindTexture(gl.TEXTURE_2D,f.t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);
- for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
- gl.bindFramebuffer(gl.FRAMEBUFFER,f.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,f.t,0)}
-function pass(P,to,w,h,t,dx,dy){gl.bindFramebuffer(gl.FRAMEBUFFER,to);gl.viewport(0,0,w,h);gl.useProgram(P.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(P.u('t'),0);gl.uniform2f(P.u('z'),w,h);gl.uniform2f(P.u('d'),dx,dy)}
-const lin=h=>[1,3,5].map(i=>(parseInt(h.substr(i,2),16)/255)**2.2);
-let q=2,slow=0,fast=0,last=0;
-function size(){q=Math.min(q,Math.sqrt(6e6/(W*H)));const w=Math.round(W*q),h=Math.round(H*q);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
+function mark(c,dir){S.forEach((s,i)=>{s.style.setProperty('--d',i===c?dir:-dir);s.classList.toggle('on',i===c);s.inert=i!==c});
+ bg.forEach((b,i)=>b.classList.toggle('on',i===c));dots.forEach((d,i)=>i===c?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));
+ document.querySelector('header').style.color=$('dots').style.color=css(c,'--k');$('sh').style.opacity=FLAT[c]*(c===0||c===4?.5:1);$('sh').style.transform=`translateY(${[-8,10,-10,-2,50,0,0][c]}%)`}
+const count=v=>$('fac').textContent=Math.round(v);
+async function go(c){c=clamp(c,0,N-1);if(c===cur)return;if(busy){next=c;return}
+ busy=true;next=null;const a=cur,dir=c>a?1:-1,A={...at},i=Math.min(a,c);cur=c;
+ if(a===0&&ang%L)await turn(Math.round(ang/L)*L,180);ang=0;
+ mark(c,dir);if(c===2)count(a<2?0:57);
+ try{history.replaceState(null,'','#'+S[c].id)}catch{}
+ if(still){await dec('s'+c);paint('s'+c);place(P[c])}
+ else if(Math.abs(c-a)===1){
+  await Promise.race([dec(`m${i}${p2(M>>1)}`),new Promise(r=>setTimeout(r,250))]);
+  await run(1050,v=>{const e=io(v),b=P[c];place({x:mix(A.x,b.x,e),y:mix(A.y,b.y,e),r:mix(A.r,b.r,e)});frame(i,dir>0?e:1-e);if(c===2)count(dir>0?29*e:57-28*e)})}
+ else{const g=$('gem');await run(220,v=>g.style.opacity=1-v);await dec('s'+c);paint('s'+c);place(P[c]);if(c===2)count(29);await run(260,v=>g.style.opacity=v)}
+ busy=false;near(cur);sharp(cur);if(next!==null&&next!==cur)go(next)}
 
-let lastFac=-1;
-function draw(s){
- const ax=s.rx+dy+my*.10,ay=s.ry+spin+dx+mx*.18,cx=Math.cos(ax),sx=Math.sin(ax),c=Math.cos(ay),n=Math.sin(ay);
- // M = Rx*Ry, em colunas
- const M=[c,sx*n,-cx*n, 0,cx,sx, n,-sx*c,cx*c];
- const f=facets(s.cut);if(f!==lastFac){lastFac=f;$('fac').textContent=f}
- pos={x:s.x,y:s.y,r:s.r};
- const st=root.style,fl=Math.abs(cx);st.setProperty('--x',s.x+'px');st.setProperty('--y',s.y+'px');st.setProperty('--hi',s.hi);st.setProperty('--lo',s.lo);
- $('sh').style.transform=`translate(${s.x+s.r*.10}px,${s.y+s.r*mix(.18,1.02+s.sp,fl)}px) scale(${s.r*.0235},${s.r*mix(.0235,.0045,fl)})`;
- if(!small)[.21+s.sp,-.14,-.58-s.sp].forEach((y,i)=>{const d=6/(6-sx*y),Y=s.y-cx*y*s.r*d,e=el[4].getBoundingClientRect();
-  li[i].style.top=(H*K[4][2]-Math.cos(K[4][4])*[.21+K[4][7],-.14,-.58-K[4][7]][i]*Math.min(K[4][3]*H,W*.30*(K[4][3]/.4))*1.0)+'px';
-  const rad=[.8,1,.36][i]*Math.min(K[4][3]*H,W*.30*(K[4][3]/.4));li[i].style.setProperty('--w',Math.max(20,W*.58-W*K[4][1]-rad-34)+'px')});
- else li.forEach(l=>l.style.top='');
- if(!ok)return;
- size();const w=cv.width,h=cv.height,R=s.r*q,X=s.x*q,Y=(H-s.y)*q,bx=R*(1.4+s.sp),sw=Math.ceil(bx*2);
- const bw=Math.ceil(w/6),bh=Math.ceil(h/6);tex(A,w,h);tex(B,bw,bh);tex(C,bw,bh);
- gl.bindFramebuffer(gl.FRAMEBUFFER,A.f);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
- gl.enable(gl.SCISSOR_TEST);gl.scissor(Math.floor(X-bx),Math.floor(Y-bx),sw,sw);
- gl.useProgram(pg.p);const U=pg.u;gl.uniform4fv(U('P'),buf);gl.uniform1fv(U('Q'),raws);gl.uniform2f(U('uC'),X,Y);gl.uniform1f(U('uR'),R);gl.uniform1f(U('uPx'),1/R);
- gl.uniform1f(U('uS'),s.sp);gl.uniform1f(U('uRough'),Math.max(...raws));gl.uniform3f(U('uBg'),s.b0,s.b1,s.b2);gl.uniformMatrix3fv(U('uM'),false,M);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST);
- const u=H*.0035/H;
- pass(pb,B.f,bw,bh,A.t,u*H/W,0);gl.uniform1f(pb.u('k'),1);gl.drawArrays(gl.TRIANGLES,0,3);
- pass(pb,C.f,bw,bh,B.t,0,u);gl.uniform1f(pb.u('k'),0);gl.drawArrays(gl.TRIANGLES,0,3);
- pass(pc,null,w,h,A.t,mix(1,.3,clamp(s.hi*2.2)),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,C.t);gl.uniform1i(pc.u('g'),1);gl.drawArrays(gl.TRIANGLES,0,3)}
+// abertura: a pedra tem simetria de 45 graus, então 24 quadros dão a volta sem emenda
+const spinTo=v=>{ang=v;paint('l'+p2(((Math.round(v)%L)+L)%L))};
+const turn=(to,ms)=>{const f=ang;return run(ms,v=>spinTo(mix(f,to,io(v))))};
+async function idle(){if(cur||busy||drag||still||document.hidden||!bm.get('l23')?.i)return;const f=ang;let ok=true;
+ await run(2200,v=>{if(cur||busy||drag)ok=false;if(ok)spinTo(f+L*io(v))});if(ok){ang=0;sharp(0)}}
+setInterval(idle,6500);
 
-function step(dt){const t=target();
- if(!cur||still)cur=t;else{const k=1-Math.exp(-dt*7);for(const i in t)cur[i]=mix(cur[i],t[i],k)}
- if(!still)spin+=dt*.16;
- if(!drag){dx+=vx;dy+=vy;vx*=.94;vy*=.94;dy*=.97}
- draw(cur)}
-function loop(now){const dt=Math.min((now-last)/1000,.1);last=now;
- // reduz a resolução sozinho em aparelho mais fraco
- if(dt>.028)slow++;else slow=Math.max(0,slow-1);
- if(slow>24&&q>.6){q=Math.max(.6,q*.8);slow=0}
- step(dt);if(!window.__stop)requestAnimationFrame(loop)}
+// um gesto = uma cena
+let drag=null,wLast=0,wAbs=0,lock=0;
+addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();const t=performance.now(),a=Math.abs(e.deltaY),fresh=t-wLast>160||a>wAbs*1.6+8;wLast=t;wAbs=a;
+ if(a<4||busy||t<lock||!fresh)return;lock=t+1150;go(cur+Math.sign(e.deltaY))},{passive:false});
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key,on=e.target.closest?.('a,button');
+ const c={ArrowDown:cur+1,PageDown:cur+1,ArrowUp:cur-1,PageUp:cur-1,Home:0,End:N-1}[k]??(k===' '&&!on?cur+(e.shiftKey?-1:1):null);if(c===null)return;e.preventDefault();if(!e.repeat)go(c)});
+let t0=null;
+addEventListener('pointerdown',e=>{if(!e.isPrimary)return;t0={x:e.clientX,y:e.clientY,a:ang,gem:!cur&&Math.hypot(e.clientX-at.x,e.clientY-at.y)<at.r*1.05,id:e.pointerId,m:e.pointerType==='mouse'};if(t0.gem&&t0.m&&!e.target.closest('a,button'))e.preventDefault()});
+addEventListener('pointermove',e=>{if(!t0||e.pointerId!==t0.id)return;const dx=e.clientX-t0.x,dy=e.clientY-t0.y;
+ if(!drag&&t0.gem&&!busy&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy))drag=t0;
+ if(drag)return spinTo(drag.a+dx/(at.r*.8)*L);
+ if(!t0.m&&Math.abs(dy)>38&&Math.abs(dy)>Math.abs(dx)){t0=null;go(cur+(dy<0?1:-1))}});
+const up=()=>{if(drag){drag=null;turn(Math.round(ang/L)*L,420).then(()=>{if(!cur&&!busy){ang=0;sharp(0)}})}t0=null};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(S.findIndex(s=>'#'+s.id===a.hash))}const d=dots.indexOf(e.target.closest('button'));if(d>=0)go(d)});
+addEventListener('hashchange',()=>{const c=S.findIndex(s=>'#'+s.id===location.hash);if(c>=0)go(c)});
+addEventListener('resize',layout);document.fonts?.ready.then(()=>busy||layout());
 
-const on=e=>Math.hypot(e.clientX-pos.x,e.clientY-pos.y)<pos.r*1.05&&!e.target.closest('a');
-addEventListener('pointerdown',e=>{if(on(e)){drag=[e.clientX,e.clientY];vx=vy=0;if(e.pointerType==='mouse')e.preventDefault();document.body.classList.add('grabbing')}});
-addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/W-.5;my=e.clientY/H-.5;document.body.classList.toggle('grab',on(e))}
- if(drag){vx=(e.clientX-drag[0])*.008;vy=e.pointerType==='mouse'?(e.clientY-drag[1])*.008:0;dx+=vx;dy+=vy;drag=[e.clientX,e.clientY]}});
-for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{drag=null;document.body.classList.remove('grabbing')});
-addEventListener('resize',()=>{const w=innerWidth;if(w===W&&matchMedia('(pointer:coarse)').matches)return;measure();cur=null});
-addEventListener('orientationchange',()=>setTimeout(()=>{measure();cur=null},250));
-new ResizeObserver(()=>{const y=scrollY;tops=el.map(e=>e.getBoundingClientRect().top+y);hs=el.map(e=>e.offsetHeight)}).observe(document.querySelector('main'));
-document.fonts?.ready.then(measure);
-measure();window.__frame=()=>{measure();cur=null;step(0)};
-step(0);requestAnimationFrame(t=>{last=t;loop(t)});
+cur=Math.max(0,S.findIndex(s=>'#'+s.id===location.hash));mark(cur,1);layout();
+dec('s'+cur).then(async()=>{paint('s'+cur);await near(cur);idle();
+ for(let i=0;i<N-1;i++)await pool(['s'+(i+1),...seq(i)],get,4)});
+window.__go=go;window.__busy=()=>busy;
 }
 </script>
 </body>
