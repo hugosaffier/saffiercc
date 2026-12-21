@@ -48,7 +48,8 @@ jobs:
           sleep 3
           U=https://saffier.cc; falha=""
           [ "$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$U/")" = 200 ] || falha="início"
-          curl -s -m 20 "$U/checkup" | grep -q "Check-up do site" || falha="$falha página"
+          PAG="$(curl -s -m 20 -w '\nHTTP %{http_code}' "$U/checkup?v=$GITHUB_RUN_ID" || true)"
+          case "$PAG" in *"Check-up do site"*) ;; *) falha="$falha página ($(tail -n1 <<< "$PAG"))";; esac
           curl -s -m 60 "$U/checkup.php?site=saffier.cc" | jq -e '.itens | length == 4' > /dev/null || falha="$falha testes"
           curl -s -m 100 "$U/checkup.php?parte=velocidade&site=saffier.cc" | jq -e '.estado != "info" and (.valor | startswith("Nota"))' > /dev/null || falha="$falha velocidade"
           [ -z "$(curl -s -m 20 "$U/checkup-config.php")" ] || falha="$falha chave-exposta"
@@ -60,4 +61,5 @@ jobs:
           # O limite é por visitante: confere se o servidor enxerga o IP real, e não o da CDN
           MEU=$(printf %s "$(curl -s -4 -m 10 https://checkip.amazonaws.com)" | sha1sum | cut -d' ' -f1)
           D="$(remoto 'php -r "echo sys_get_temp_dir();"')"
-          if remoto "ls $D/saffier-checkup 2>/dev/null" | grep -q "p-$MEU"; then echo "::notice::IP do visitante: real"; else echo "::notice::IP do visitante: nao confirmado"; fi
+          L="$(remoto "ls $D/saffier-checkup 2>/dev/null" || true)"
+          if grep -q "p-$MEU" <<< "$L"; then echo "::notice::IP do visitante: real"; else echo "::notice::IP do visitante: nao confirmado"; fi
