@@ -1,0 +1,48 @@
+name: Segurança do site (.htaccess da raiz)
+
+# Mexe só no bloco de segurança do .htaccess da raiz de saffier.cc.
+# Guarda uma cópia antes e volta sozinho se alguma página mudar de status.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "raiz/**"
+      - ".github/workflows/seguranca-raiz.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: seguranca-raiz
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar, conferir e voltar se der erro
+        env:
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_DIR: ${{ secrets.SSH_DIR }}
+        run: |
+          set -euo pipefail
+          case "$SSH_DIR" in */public_html/p/) ;; *) echo "SSH_DIR inesperado"; exit 1;; esac
+          sudo apt-get install -y -qq sshpass > /dev/null
+          RAIZ="$(dirname "${SSH_DIR%/}")"
+          remoto() { sshpass -e ssh -p "${SSH_PORT:-65002}" -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" "$@"; }
+          paginas() { for u in / /diagnostico /privacidade /en/ /es/ /styles.css /p/painel.php; do echo "$u $(curl -s -m 20 -o /dev/null -w '%{http_code}' "https://saffier.cc$u?c=$RANDOM")"; done; }
+          ANTES="$(paginas)"; echo "Antes:"; echo "$ANTES"
+          tar -C raiz -cf - seguranca.htaccess aplicar.sh | remoto 'mkdir -p ~/backup-saffier && tar -C ~/backup-saffier -xf -'
+          remoto "bash ~/backup-saffier/aplicar.sh '$RAIZ' ~/backup-saffier/seguranca.htaccess"
+          sleep 5
+          DEPOIS="$(paginas)"; echo "Depois:"; echo "$DEPOIS"
+          if [ "$ANTES" != "$DEPOIS" ]; then
+            echo "Alguma página mudou. Voltando o arquivo anterior."
+            remoto "cat ~/backup-saffier/htaccess-anterior > '$RAIZ/.htaccess'"
+            exit 1
+          fi
