@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Check-up do site | Saffier</title>
+<meta name="claude:search" content="Ferramenta gratuita da Saffier que analisa um site. A pessoa digita o endereço e recebe um laudo com velocidade, segurança, vencimento do domínio, proteção do e-mail e aparência do link no WhatsApp. Visual sóbrio e corporativo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Digite o endereço do seu site e receba uma análise gratuita de velocidade, segurança, domínio, e-mail e link no WhatsApp.">
+<link rel="icon" href="assets/logo-mark.png" type="image/png">
+<link rel="stylesheet" href="styles.css">
+<style>
+:root{color-scheme:light;--ok:#17704a;--at:#8a5300;--co:#b3261e;--in:#5d5a66}
+body{background:#fff;min-height:100dvh;display:flex;flex-direction:column}
+.w{width:min(880px,100% - 40px);margin-inline:auto}
+.topo{border-bottom:1px solid var(--line)}.topo .w{display:flex;justify-content:space-between;align-items:center;min-height:68px}
+.topo a{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--text-primary);font:700 1.15rem/1 var(--font-display)}.topo a:last-child{font:500 .9375rem/1 var(--font-body);color:var(--text-secondary)}.topo img{width:30px}
+main{flex:1}
+.pede{padding:clamp(56px,13vh,132px) 0 56px}.com .pede{padding:36px 0 32px}
+h1{font-size:clamp(2rem,4.6vw,3rem);line-height:1.08;letter-spacing:-.03em}.pede .i{margin-top:14px;font-size:1.125rem;line-height:1.55;max-width:56ch}
+.com h1{font-size:1.5rem}.com .i{display:none}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:28px}.com form{margin-top:16px}
+label{grid-column:1/-1;font-weight:600;font-size:.9375rem;color:var(--text-primary)}
+input{height:56px;min-width:0;padding:0 18px;border:1px solid #8d8996;border-radius:8px;font:400 1.125rem/1 var(--font-body);color:var(--text-primary);background:#fff}input:focus-visible{outline:2px solid var(--text-primary);outline-offset:1px;border-color:var(--text-primary);box-shadow:none}
+form button{height:56px;padding:0 30px;border:0;border-radius:8px;background:#17161b;color:#fff;font:600 1.0625rem/1 var(--font-body);cursor:pointer}form button:hover{background:#35333c}form button:disabled{opacity:.6;cursor:progress}
+.obs{margin-top:14px;font-size:.9375rem;color:var(--text-muted)}.obs button{border:0;background:none;padding:10px 0;font:inherit;color:var(--text-primary);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.st{margin-top:14px;font-weight:600;color:var(--text-primary)}.st.e{color:var(--co)}.st:empty{display:none}
+.laudo{padding-block:8px 72px}.laudo:focus{outline:0}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 24px;padding-bottom:18px;border-bottom:2px solid #17161b}
+.cab h2{font-size:1.75rem;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}.cab p{font-size:.9375rem}.res{font-size:1.125rem;color:var(--text-primary);padding:20px 0}
+.it{display:grid;grid-template-columns:190px minmax(0,1fr) 116px;gap:8px 28px;padding:24px 0;border-top:1px solid var(--line)}
+.it h3{font-size:1.125rem;line-height:1.55}.it .v{font:700 1.375rem/1.25 var(--font-display);color:var(--text-primary)}.it p{line-height:1.55;margin-top:6px}.it p b{color:var(--text-primary);font-weight:600}
+.s{justify-self:end;display:flex;gap:8px;align-items:center;height:fit-content;font-weight:600;font-size:.9375rem;line-height:1.75;color:var(--k)}.s::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--k)}
+.ok{--k:var(--ok)}.atencao{--k:var(--at)}.corrigir{--k:var(--co)}.info,.medindo{--k:var(--in)}.medindo::before{animation:p 1.2s infinite alternate}@keyframes p{to{opacity:.2}}@media(prefers-reduced-motion:reduce){.medindo::before{animation:none}}
+details{margin-top:8px}summary{cursor:pointer;padding:8px 0;font-weight:600;font-size:.9375rem;color:var(--text-primary)}details ul{list-style:none;margin:0;padding:0}details li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line);font-size:.9375rem}details li b{color:var(--text-primary)}
+.pv{display:grid;grid-template-columns:104px minmax(0,1fr);max-width:440px;margin-top:16px;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden;background:#f4f3f1}.pv>div:first-child{background:#dedbe3 center/cover no-repeat;display:grid;place-items:center;font-size:.8125rem;text-align:center;color:#4b4854;min-height:104px;padding:6px}.pv>div:last-child{padding:12px 14px}.pv strong{display:block;color:var(--text-primary);line-height:1.35}.pv span{display:block;font-size:.875rem;line-height:1.4;margin-top:3px;overflow-wrap:anywhere}
+.fim{border-top:2px solid #17161b;padding-top:28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:center}.fim h2{font-size:1.375rem;line-height:1.25;letter-spacing:-.02em}.fim p{margin-top:6px;line-height:1.55}.fim a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:8px;background:var(--accent-text);color:#fff;font-weight:600;text-decoration:none}
+.rod{border-top:1px solid var(--line);padding:22px 0;font-size:.875rem;color:var(--text-muted);line-height:1.55}
+@media(max-width:640px){form{grid-template-columns:minmax(0,1fr)}.it{grid-template-columns:minmax(0,1fr) auto}.it>div{grid-column:1/-1}.s{grid-column:2;grid-row:1}.fim{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="topo"><div class="w"><a href="/"><img src="assets/logo-mark.png" alt="">Saffier</a><a href="/#site">Serviços</a></div></header>
+<main>
+<div class="w pede"><h1>Check-up do site</h1><p class="i">Uma análise gratuita de velocidade, segurança, domínio, e-mail e aparência do link no WhatsApp.</p>
+<form id="f" novalidate><label for="site">Endereço do site</label><input id="site" name="site" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="suaempresa.com.br"><button id="b">Analisar</button></form>
+<p class="st" id="st" role="status"></p>
+<p class="obs">Consultamos apenas informações públicas. <button type="button" id="ex">Ver um exemplo</button></p></div>
+<section class="w laudo" id="laudo" tabindex="-1" aria-label="Resultado" hidden></section>
+</main>
+<footer class="rod"><div class="w">Esta análise mostra a situação no momento do teste. Ela não substitui uma auditoria de segurança e não indica se o site foi invadido.</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const EST={ok:'Em ordem',atencao:'Atenção',corrigir:'Corrigir',info:'Informativo',medindo:'Medindo'}, ORD={corrigir:0,atencao:1,info:2,ok:3};
+const EXEMPLO={site:'empresaexemplo.com.br',exemplo:1,itens:[
+  {nome:'Velocidade',estado:'corrigir',valor:'Nota 41 de 100',achado:'No celular, o conteúdo principal aparece em 6,8 s.',acao:'Reduzir o peso das imagens e adiar arquivos que atrasam a abertura.',medidas:[{t:'Primeiro conteúdo na tela',v:'3,1 s'},{t:'Conteúdo principal na tela',v:'6,8 s'},{t:'Tempo travado, sem responder ao toque',v:'0,6 s'},{t:'Peso da página',v:'5,4 MB'}]},
+  {nome:'Segurança',estado:'atencao',valor:'Nota D',achado:'3 de 6 proteções ativas.',acao:'Ativar as proteções que faltam na configuração da hospedagem.',lista:[{t:'Conexão segura (cadeado)',ok:1},{t:'Acesso antigo é levado para a conexão segura',ok:1},{t:'Conexão segura obrigatória no navegador',ok:0},{t:'Site não pode ser exibido dentro de outro',ok:1},{t:'Tipos de arquivo protegidos',ok:0},{t:'Controle dos códigos que podem rodar',ok:0}]},
+  {nome:'Domínio',estado:'ok',valor:'Vence em 14/10/2027',achado:'Faltam 297 dias para renovar empresaexemplo.com.br.',acao:''},
+  {nome:'E-mail',estado:'atencao',valor:'Proteção parcial',achado:'E-mails falsos em nome da empresa são observados, mas não barrados.',acao:'Listar quem envia e-mail pela empresa e passar a barrar o restante.',lista:[{t:'Lista de quem pode enviar pela empresa (SPF)',ok:1},{t:'Regra contra e-mail falso publicada (DMARC)',ok:1},{t:'E-mail falso é barrado',ok:0}]},
+  {nome:'Link no WhatsApp',estado:'corrigir',valor:'Incompleto',achado:'O site não define uma imagem para o link.',acao:'Definir imagem, título e texto de compartilhamento.',previa:{titulo:'Empresa Exemplo | Assistência técnica',texto:'Conserto de eletrodomésticos com orçamento no mesmo dia.',imagem:'',site:'empresaexemplo.com.br'}}]};
+const linha=i=>{
+  const r=el('article','it'), m=el('div');
+  r.append(el('h3','',i.nome),m,el('span','s '+i.estado,EST[i.estado]));
+  m.append(el('div','v',i.valor),el('p','',i.achado));
+  if(i.acao&&i.estado!=='ok'){const q=el('p');q.append(el('b','','O que fazer: '),i.acao);m.append(q)}
+  if(i.previa){
+    const c=el('div','pv'), im=el('div'), tx=el('div');
+    if(i.previa.imagem)im.style.backgroundImage='url("'+i.previa.imagem.replace(/["\\\n()\s]/g,encodeURIComponent)+'")';else im.textContent='Sem imagem';
+    tx.append(el('strong','',i.previa.titulo||'Sem título'),el('span','',i.previa.texto||'Sem texto'),el('span','',i.previa.site));c.append(im,tx);m.append(c)}
+  const v=i.medidas||(i.lista||[]).map(x=>({t:x.t,v:x.ok?'Sim':'Não'}));
+  if(v.length){const t=el('details'),u=el('ul');t.append(el('summary','',i.medidas?'Ver medidas':'Ver itens verificados'),u);v.forEach(x=>{const l=el('li');l.append(el('span','',x.t),el('b','',x.v));u.append(l)});m.append(t)}
+  return r};
+const resumo=d=>{
+  const n=e=>d.itens.filter(i=>i.estado===e).length, co=n('corrigir'), at=n('atencao'), p=[];
+  if(co)p.push(co+(co>1?' itens para corrigir':' item para corrigir'));
+  if(at)p.push(at+(at>1?' itens pedem atenção':' item pede atenção'));
+  const q=d.itens.length-n('medindo')-n('info');
+  document.querySelector('.res').textContent=p.length?p.join(' e ')+', de '+q+' avaliados.':'Nenhum problema encontrado nos itens avaliados.';
+  const f=document.querySelector('.fim');
+  f.querySelector('h2').textContent=co+at?'Precisa de ajuda para resolver?':'O básico do seu site está em ordem.';
+  f.querySelector('p').textContent=co+at?'Enviamos um orçamento com base neste resultado.':'O próximo passo é avaliar se ele convence quem visita.'};
+const mostra=d=>{
+  const L=$('laudo'), cab=el('div','cab'), f=el('div','fim'), t=el('div'), a=el('a','','Falar com a Saffier');
+  L.replaceChildren(); document.body.classList.add('com');
+  cab.append(el('h2','',d.site),el('p','',d.exemplo?'Exemplo com empresa fictícia':'Análise de '+new Date(d.data).toLocaleString('pt-BR',{dateStyle:'long',timeStyle:'short'})));
+  t.append(el('h2'),el('p'));
+  a.href='https://wa.me/5521988950800?text='+encodeURIComponent(d.exemplo?'Olá! Quero falar sobre o check-up do meu site.':'Olá! Fiz o check-up do site '+d.site+' e quero falar sobre o resultado.');a.target='_blank';a.rel='noopener';
+  f.append(t,a); L.append(cab,el('p','res'),...[...d.itens].sort((x,y)=>ORD[x.estado]-ORD[y.estado]).map(linha),f);
+  resumo(d);L.hidden=false;L.focus({preventScroll:true});scrollTo({top:0})};
+// A velocidade demora mais, então entra no laudo depois. Sem chave no servidor, ela não aparece.
+let vez=0;
+const mede=async(v,d)=>{
+  const eu=++vez, i={nome:'Velocidade',estado:'medindo',valor:'Medindo',achado:'O site está sendo aberto como em um celular. Pode levar até um minuto.'};
+  let r=linha(i);const fim=document.querySelector('.fim');d.itens.push(i);fim.before(r);
+  const troca=x=>{if(eu!==vez)return;d.itens.pop();if(x){d.itens.push(x);const n=linha(x);r.replaceWith(n)}else r.remove();resumo(d)};
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),100000);
+  try{const q=await fetch('checkup.php?parte=velocidade&site='+encodeURIComponent(v),{signal:c.signal}),j=await q.json();
+    troca(q.ok?j:q.status===501?null:{nome:'Velocidade',estado:'info',valor:'Não avaliado',achado:j.erro||'Não foi possível medir a velocidade agora.'})}
+  catch{troca({nome:'Velocidade',estado:'info',valor:'Não avaliado',achado:'Não foi possível medir a velocidade agora.'})}
+  clearTimeout(t)};
+const diz=(t,e)=>{$('st').textContent=t;$('st').className='st'+(e?' e':'')};
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();const v=$('site').value.trim();
+  if(!/^(https?:\/\/)?[^\s\/.]+(\.[^\s\/.]+)+(\/.*)?$/i.test(v)){diz('Confira o endereço. Exemplo: suaempresa.com.br',1);$('site').focus();return}
+  vez++;$('b').disabled=true;$('laudo').hidden=true;diz('Analisando. Leva alguns segundos.');
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
+  try{const r=await fetch('checkup.php?site='+encodeURIComponent(v),{signal:c.signal}),d=await r.json();
+    if(!r.ok)diz(d.erro||'Não foi possível analisar agora.',1);else{diz('');mostra(d);mede(v,d)}}
+  catch{diz('Não foi possível analisar agora. Tente de novo em alguns minutos.',1)}
+  clearTimeout(t);$('b').disabled=false});
+$('ex').addEventListener('click',()=>{vez++;diz('');mostra({...EXEMPLO,itens:[...EXEMPLO.itens]})});
+}
+</script>
+</body></html>

@@ -1,0 +1,63 @@
+name: Publicar check-up (saffier.cc/checkup)
+
+# Envia só três arquivos para a raiz: checkup.html, checkup.php e checkup-config.php.
+# Se o teste depois do envio falhar, volta ao que estava antes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "checkup/**"
+      - ".github/workflows/publicar-checkup.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-checkup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir a chave do PageSpeed
+        env:
+          PAGESPEED_KEY: ${{ secrets.PAGESPEED_KEY }}
+        run: |
+          [ -n "$PAGESPEED_KEY" ] || { echo "::error::Falta o segredo PAGESPEED_KEY"; exit 1; }
+          php -r 'file_put_contents("checkup/checkup-config.php", "<?php\nreturn " . var_export(["pagespeed_key" => trim(getenv("PAGESPEED_KEY"))], true) . ";\n");'
+          php -l checkup/checkup.php
+          php -l checkup/checkup-config.php
+      - name: Enviar e testar
+        env:
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_DIR: ${{ secrets.SSH_DIR }}
+        run: |
+          set -euo pipefail
+          case "$SSH_DIR" in */public_html/p/) ;; *) echo "SSH_DIR inesperado"; exit 1;; esac
+          sudo apt-get install -y -qq sshpass > /dev/null
+          RAIZ="$(dirname "${SSH_DIR%/}")"; ARQ="checkup.html checkup.php checkup-config.php"
+          remoto() { sshpass -e ssh -p "${SSH_PORT:-65002}" -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" "$@"; }
+          remoto "test -f '$RAIZ/index.html' && B=~/backup-saffier/checkup && rm -rf \$B && mkdir -p \$B && cd '$RAIZ' && for f in $ARQ; do [ ! -f \$f ] || cp -p \$f \$B/; done"
+          tar -C checkup -cf - $ARQ | remoto "tar -C '$RAIZ' -xf - && chmod 644 '$RAIZ/checkup.html' '$RAIZ/checkup.php' && chmod 600 '$RAIZ/checkup-config.php'"
+          sleep 3
+          U=https://saffier.cc; falha=""
+          [ "$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$U/")" = 200 ] || falha="início"
+          curl -s -m 20 "$U/checkup" | grep -q "Check-up do site" || falha="$falha página"
+          curl -s -m 60 "$U/checkup.php?site=saffier.cc" | jq -e '.itens | length == 4' > /dev/null || falha="$falha testes"
+          curl -s -m 100 "$U/checkup.php?parte=velocidade&site=saffier.cc" | jq -e '.estado != "info" and (.valor | startswith("Nota"))' > /dev/null || falha="$falha velocidade"
+          [ -z "$(curl -s -m 20 "$U/checkup-config.php")" ] || falha="$falha chave-exposta"
+          if [ -n "$falha" ]; then
+            echo "::error::Falhou: $falha. Voltando ao que estava antes."
+            remoto "B=~/backup-saffier/checkup; cd '$RAIZ' && for f in $ARQ; do if [ -f \$B/\$f ]; then cp -p \$B/\$f \$f; else rm -f \$f; fi; done"
+            exit 1
+          fi
+          # O limite é por visitante: confere se o servidor enxerga o IP real, e não o da CDN
+          MEU=$(printf %s "$(curl -s -4 -m 10 https://checkip.amazonaws.com)" | sha1sum | cut -d' ' -f1)
+          D="$(remoto 'php -r "echo sys_get_temp_dir();"')"
+          if remoto "ls $D/saffier-checkup 2>/dev/null" | grep -q "p-$MEU"; then echo "::notice::IP do visitante: real"; else echo "::notice::IP do visitante: nao confirmado"; fi
