@@ -9,7 +9,6 @@ header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
 header('X-Content-Type-Options: nosniff');
 
-if (($_GET['parte'] ?? '') === 'ip') { echo json_encode(array_intersect_key($_SERVER, array_flip(['REMOTE_ADDR', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_CDN_REAL_IP', 'HTTP_CF_CONNECTING_IP', 'HTTP_TRUE_CLIENT_IP'])) + ['tmp' => sys_get_temp_dir()]); exit; } // diagnóstico temporário
 const LIMITE_HORA = 12;      // testes novos por pessoa, por hora
 const LIMITE_GERAL = 400;    // testes novos no total, por hora
 const CACHE_SEG = 21600;     // o mesmo site volta do cache por 6 horas
